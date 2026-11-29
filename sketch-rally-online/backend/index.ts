@@ -29,6 +29,13 @@ function codes(v:unknown){
 }
 async function failCount(k:string,seconds:number){const r=await db(q("sro_limits",{select:"hits,bucket",key:"eq."+k,limit:"1"}));return r.length&&Number(r[0].bucket)===Math.floor(Date.now()/1000/seconds)?Number(r[0].hits):0}
 
+// Track IDs distinguish incompatible courses. Keep the legacy 20 km API available to older clients.
+const tracks:Record<string,{finish:number,max:number,speed:number}>={
+ auto_drag:{finish:4230,max:1000,speed:95},
+ auto_challenge:{finish:84030,max:20000,speed:950},
+ auto_challenge_10k:{finish:42030,max:10000,speed:95}
+};
+const validMode=(mode:unknown)=>typeof mode==="string"&&Object.hasOwn(tracks,mode);
 // Replay data is unverified client gameplay, bounded and validated before storage.
 function validReplay(v:any,p:any){
  if(!v||v.version!==1||typeof v.image!=="string"||v.image.length>1900000||!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v.image))return false;
@@ -36,7 +43,8 @@ function validReplay(v:any,p:any){
  try{const h=Uint8Array.from(atob(v.image.slice(22,54)),c=>c.charCodeAt(0));const d=new DataView(h.buffer);
  if(d.getUint32(0)!==0x89504e47||d.getUint32(4)!==0x0d0a1a0a||d.getUint32(12)!==0x49484452||d.getUint32(16)!==760||d.getUint32(20)!==350)return false;
  }catch{return false}
- const f=v.frames,finish=p.mode==="auto_drag"?4230:84030;
+ if(!validMode(p.mode))return false;
+ const f=v.frames,finish=tracks[p.mode].finish;
  if(!Array.isArray(f)||f.length<2||f.length>7300)return false;
  let last=-1,furthest=30;
  for(const row of f){
@@ -47,7 +55,7 @@ function validReplay(v:any,p:any){
   last=t;furthest=Math.max(furthest,x);
  }
  if(Math.abs(last-p.time)>.015||p.done&&Math.abs(f[f.length-1][1]-finish)>.03)return false;
- const max=p.mode==="auto_drag"?1000:20000;
+ const max=tracks[p.mode].max;
  if(Math.abs((furthest-30)*max/(finish-30)-p.distance)>5)return false;
  return true;
 }
@@ -94,12 +102,12 @@ Deno.serve(async(req:Request)=>{
  }
  if(!racers.length)return reply({error:"Please log in again."},401);
  const uid=racers[0].id;
- if(b.action==="board"){if(!["auto_drag","auto_challenge"].includes(b.mode))return reply({error:"Invalid track"},400);return reply({rows:await rpc("sro_simple_board",{p_room:room,p_mode:b.mode}),verified:false})}
- if(b.action==="ghosts"){if(!["auto_drag","auto_challenge"].includes(b.mode))return reply({error:"Invalid track"},400);return reply({rows:await rpc("sro_simple_ghosts",{p_room:room,p_racer:uid,p_mode:b.mode}),verified:false})}
+ if(b.action==="board"){if(!validMode(b.mode))return reply({error:"Invalid track"},400);return reply({rows:await rpc("sro_simple_board",{p_room:room,p_mode:b.mode}),verified:false})}
+ if(b.action==="ghosts"){if(!validMode(b.mode))return reply({error:"Invalid track"},400);return reply({rows:await rpc("sro_simple_ghosts",{p_room:room,p_racer:uid,p_mode:b.mode}),verified:false})}
  if(b.action==="submit"){
- let p=b.run;if(!p||!["auto_drag","auto_challenge"].includes(p.mode)||typeof p.done!=="boolean"||!Number.isFinite(p.time)||p.time<.01||p.time>901||!Number.isFinite(p.distance)||typeof p.name!=="string"||p.name.length>100)return reply({error:"Invalid race record"},400);
- const max=p.mode.endsWith("drag")?1000:20000;
- if(p.distance<0||p.distance>max||(p.done&&p.distance!==max)||(!p.done&&p.distance>=max)||p.time<(p.distance/(p.mode.endsWith("drag")?95:950))-.02)return reply({error:"Invalid race result"},400);
+ let p=b.run;if(!p||!validMode(p.mode)||typeof p.done!=="boolean"||!Number.isFinite(p.time)||p.time<.01||p.time>901||!Number.isFinite(p.distance)||typeof p.name!=="string"||p.name.length>100)return reply({error:"Invalid race record"},400);
+ const {max,speed}=tracks[p.mode];
+ if(p.distance<0||p.distance>max||(p.done&&p.distance!==max)||(!p.done&&p.distance>=max)||p.time<(p.distance/speed)-.02)return reply({error:"Invalid race result"},400);
  const args={p_racer:uid,p_mode:p.mode,p_done:p.done,p_dist:p.distance,p_seconds:p.time,p_car:p.name};
  if(p.replay!==undefined){
   if(!validReplay(p.replay,p))return reply({error:"Invalid replay"},400);

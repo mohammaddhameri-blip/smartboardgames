@@ -1,3 +1,10 @@
+# Sketch Rally Online — V0.9 (10 km rocky Challenge)
+
+- Replaces the former 20 km wavy Challenge with a fixed 10 km mountain route: ten successive terrain sectors, hills and undulations, physical rocky stretches, steep cliff ledges and sudden drops with sloping run-outs. Drawn-car geometry still affects clearance, stability and speed. No new controls or tuning menus.
+- The 1 km Drag Race, Test Track, automatic physics and shared-road non-colliding ghost system remain. Challenge ghosts now use the new course ID only; the old 20 km results/replays remain preserved separately. New ghosts become available when other racers complete or attempt the new course and sync their replays.
+- The new leaderboard records `auto_challenge_10k` exclusively. Legacy clients and archived local results retain `auto_challenge` and the 20 km distance. The Edge Function and database migration support both courses without modifying the roster, saved cars, or Drag Race records.
+- PWA cache updated; synthetic physics tests cover multiple vehicle geometries, real airborne drops and the finish distance.
+
 # Sketch Rally Online — V0.8.1 (shared-road ghosts)
 
 - All cars now race on the same road, using their actual recorded coordinates, without vertical lane offsets or separate ghost track lines.
