@@ -1,3 +1,10 @@
+# Sketch Rally Online — V0.10 (Test Track and Circuit)
+
+- Test Track opens a solo, freehand side-view track editor based on the original Sketch Rally terrain brush. Draw hills in either direction, add or erase physical rocks, undo, reset or start flat. Custom terrain is remembered locally for each signed-in pupil. No ghost or leaderboard submission for Test Track.
+- Circuit is the original downhill game renamed and integrated with the existing online menu. Uses the original Circuit Bowl and Winding Descent track shapes, automatic vehicle physics, realistic/aggressive driving modes, corner braking, edge impacts, and powerslides. Top view uses the pupil's submitted top artwork, falling back to side artwork as in Sketch Rally. Each official course is a fixed 1 km race.
+- As in the existing online game, the up-to-three leaderboard ghosts on each official Circuit track are recorded opponents only and pass through other cars. Freehand Circuit routes (including U-turns and crossings) and width adjustments are solo practice; official courses use fixed road width. Original classroom heats are not used in online races.
+- Separate `auto_circuit_bowl` and `auto_circuit_winding` track IDs prevent incompatible replays/results mixing. Version 2 replays record true top-view x/y, angle, and distance along the route. V0.9 Challenge, 1 km Drag, roster login, saved cars and older rankings are preserved. PWA cache includes Circuit's original-physics module.
+
 # Sketch Rally Online — V0.9 (10 km rocky Challenge)
 
 - Replaces the former 20 km wavy Challenge with a fixed 10 km mountain route: ten successive terrain sectors, hills and undulations, physical rocky stretches, steep cliff ledges and sudden drops with sloping run-outs. Drawn-car geometry still affects clearance, stability and speed. No new controls or tuning menus.

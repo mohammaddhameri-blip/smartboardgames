@@ -30,31 +30,48 @@ function codes(v:unknown){
 async function failCount(k:string,seconds:number){const r=await db(q("sro_limits",{select:"hits,bucket",key:"eq."+k,limit:"1"}));return r.length&&Number(r[0].bucket)===Math.floor(Date.now()/1000/seconds)?Number(r[0].hits):0}
 
 // Track IDs distinguish incompatible courses. Keep the legacy 20 km API available to older clients.
-const tracks:Record<string,{finish:number,max:number,speed:number}>={
+const tracks:Record<string,{finish:number,max:number,speed:number,circuit?:boolean}>={
  auto_drag:{finish:4230,max:1000,speed:95},
  auto_challenge:{finish:84030,max:20000,speed:950},
- auto_challenge_10k:{finish:42030,max:10000,speed:95}
+ auto_challenge_10k:{finish:42030,max:10000,speed:95},
+ auto_circuit_bowl:{finish:0,max:1000,speed:220,circuit:true},
+ auto_circuit_winding:{finish:0,max:1000,speed:220,circuit:true}
 };
 const validMode=(mode:unknown)=>typeof mode==="string"&&Object.hasOwn(tracks,mode);
 // Replay data is unverified client gameplay, bounded and validated before storage.
 function validReplay(v:any,p:any){
- if(!v||v.version!==1||typeof v.image!=="string"||v.image.length>1900000||!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v.image))return false;
+ if(!validMode(p.mode))return false;
+ const circuit=tracks[p.mode].circuit===true;
+ if(!v||v.version!==(circuit?2:1)||typeof v.image!=="string"||v.image.length>1900000||!/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(v.image))return false;
  // Only the game's 760 × 350 source canvas is accepted; prevent oversized image decodes.
  try{const h=Uint8Array.from(atob(v.image.slice(22,54)),c=>c.charCodeAt(0));const d=new DataView(h.buffer);
  if(d.getUint32(0)!==0x89504e47||d.getUint32(4)!==0x0d0a1a0a||d.getUint32(12)!==0x49484452||d.getUint32(16)!==760||d.getUint32(20)!==350)return false;
  }catch{return false}
- if(!validMode(p.mode))return false;
  const f=v.frames,finish=tracks[p.mode].finish;
  if(!Array.isArray(f)||f.length<2||f.length>7300)return false;
- let last=-1,furthest=30;
+ let last=-1,furthest=30,progress=0;
  for(const row of f){
-  if(!Array.isArray(row)||row.length!==4||!row.every(Number.isFinite))return false;
+  if(!Array.isArray(row)||row.length!==(circuit?5:4)||!row.every(Number.isFinite))return false;
   const [t,x,y,angle]=row;
-  if(t<0||t>901||t<=last||last>=0&&t-last>.151||x<29.99||x>finish+.02||Math.abs(y)>100000||Math.abs(angle)>7000)return false;
-  if(last<0&&(t!==0||Math.abs(x-30)>.02))return false;
-  last=t;furthest=Math.max(furthest,x);
+  if(t<0||t>(circuit?121:901)||t<=last||last>=0&&t-last>.151)return false;
+  if(circuit){
+   const d=row[4];
+   if(x< -180||x>1380||y< -180||y>860||Math.abs(angle)>3.15||d<0||d>1000||d<progress)return false;
+   if(last<0){
+    const [sx,sy]=p.mode==="auto_circuit_bowl"?[600,122.4]:[114,516.8];
+    if(t!==0||d!==0||Math.hypot(x-sx,y-sy)>.1)return false;
+   }
+   progress=d;
+  }else{
+   if(x<29.99||x>finish+.02||Math.abs(y)>100000||Math.abs(angle)>7000)return false;
+   if(last<0&&(t!==0||Math.abs(x-30)>.02))return false;
+   furthest=Math.max(furthest,x);
+  }
+  last=t;
  }
- if(Math.abs(last-p.time)>.015||p.done&&Math.abs(f[f.length-1][1]-finish)>.03)return false;
+ if(Math.abs(last-p.time)>.015)return false;
+ if(circuit)return Math.abs(progress-p.distance)<=.01&&(!p.done||progress===1000);
+ if(p.done&&Math.abs(f[f.length-1][1]-finish)>.03)return false;
  const max=tracks[p.mode].max;
  if(Math.abs((furthest-30)*max/(finish-30)-p.distance)>5)return false;
  return true;
@@ -106,12 +123,13 @@ Deno.serve(async(req:Request)=>{
  if(b.action==="ghosts"){if(!validMode(b.mode))return reply({error:"Invalid track"},400);return reply({rows:await rpc("sro_simple_ghosts",{p_room:room,p_racer:uid,p_mode:b.mode}),verified:false})}
  if(b.action==="submit"){
  let p=b.run;if(!p||!validMode(p.mode)||typeof p.done!=="boolean"||!Number.isFinite(p.time)||p.time<.01||p.time>901||!Number.isFinite(p.distance)||typeof p.name!=="string"||p.name.length>100)return reply({error:"Invalid race record"},400);
- const {max,speed}=tracks[p.mode];
+ const {max,speed,circuit}=tracks[p.mode];
+ if(circuit&&p.time>121)return reply({error:"Invalid circuit time"},400);
  if(p.distance<0||p.distance>max||(p.done&&p.distance!==max)||(!p.done&&p.distance>=max)||p.time<(p.distance/speed)-.02)return reply({error:"Invalid race result"},400);
  const args={p_racer:uid,p_mode:p.mode,p_done:p.done,p_dist:p.distance,p_seconds:p.time,p_car:p.name};
  if(p.replay!==undefined){
   if(!validReplay(p.replay,p))return reply({error:"Invalid replay"},400);
-  await rpc("sro_simple_submit_replay",{...args,p_payload:{version:1,image:p.replay.image,frames:p.replay.frames}});
+  await rpc("sro_simple_submit_replay",{...args,p_payload:{version:p.replay.version,image:p.replay.image,frames:p.replay.frames}});
  }else await rpc("sro_simple_submit",args);
  return reply({ok:true,verified:false});
  }
