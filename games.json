@@ -1,5 +1,13 @@
 [
   {
+    "name": "TOPS",
+    "description": "Choose a colour, spawn point and launch direction on the paired phone, then watch up to 30 spinning tops battle automatically in a full-screen arena.",
+    "category": "Classroom Multiplayer",
+    "icon": "🌀",
+    "path": "tops/",
+    "published": true
+  },
+  {
     "name": "Sketch Battle — Multibot Bowl v0.5",
     "description": "Scan pupils' battlebots with a paired phone, place wheels and animated weapons, then use Add Bot or Add All for 2–30 simultaneous combatants in the bowl; 1v1 classroom tournaments remain available.",
     "category": "Creative STEM",
