@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111821"><meta name="description" content="TOPS — 30-player spinning top battles for the classroom">
+<title>TOPS</title><link rel="icon" href="icon.svg"><link rel="manifest" id="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script defer src="physics.js"></script><script defer src="app.js"></script>
+</head><body>
+<main id="board" hidden>
+  <header class="topbar"><a href="../" class="back" aria-label="Game library">‹ Games</a><div class="wordmark">T<span>O</span>PS</div><div class="header-right"><span id="boardCount" class="pill">0 / 30</span><button id="fullBtn" class="secondary" aria-label="Enable full screen">⛶ Full screen</button></div></header>
+  <section class="board-layout">
+    <aside id="setup" class="setup">
+      <section class="panel pair-panel">
+        <div class="section-head"><h2>Pair phone</h2><span id="boardStatus" class="status">Connecting…</span></div>
+        <div class="pair-content"><div id="qr" class="qr" aria-label="Phone pairing QR code"></div><div><small>Room code</small><strong class="code" id="roomCode">--------</strong><a id="hostLink" target="_blank" rel="noopener" href="host.html">Open phone controller</a></div></div>
+        <button id="copyLink" class="secondary compact">Copy pairing link</button>
+      </section>
+      <section class="panel"><div class="section-head"><h2>Arena</h2></div><select id="arenaSelect" aria-label="Arena"></select></section>
+      <section class="panel board-roster"><div class="section-head"><h2>Players</h2><button class="text-btn" id="localAdd">+ Add locally</button></div><div id="boardRoster" class="roster"></div></section>
+      <button id="boardStart" class="primary big" disabled>Start Battle</button>
+      <div id="setupMsg" class="hint" role="status">Register at least two players.</div>
+    </aside>
+    <section id="stage" class="stage" aria-label="Battle arena">
+      <canvas id="arenaCanvas" aria-label="Spinning top arena"></canvas>
+      <div id="stageBadge" class="stage-badge"><span class="live-dot"></span><span id="stageText">0 / 30 ready</span></div>
+      <div id="countdown" class="countdown" hidden>3</div>
+      <div id="pauseLabel" class="countdown paused" hidden>PAUSED</div>
+      <div id="localControls" class="local-controls" hidden><button id="localPause">Pause</button><button id="localEnd">End</button></div>
+      <div id="result" class="result" hidden><div class="result-card"><div class="eyebrow">BATTLE RESULTS</div><h1 id="winner"></h1><div id="rankList" class="rank-list"></div><div class="actions"><button id="again" class="primary">Battle Again</button><button id="backSetup" class="secondary">Back to Setup</button></div></div></div>
+    </section>
+  </section>
+</main>
+<main id="phone" class="phone" hidden>
+  <header class="phone-bar"><div class="wordmark">T<span>O</span>PS <small>HOST</small></div><span id="phoneStatus" class="status">Not paired</span></header>
+  <section id="connectPanel" class="panel"><h2>Pair smartboard</h2><form id="connectForm" class="inline"><input id="roomInput" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" aria-label="Smartboard room code" required><button class="primary">Connect</button></form><div id="connectMsg" class="hint" role="status">Enter the code displayed on the smartboard.</div></section>
+  <section id="controller" hidden>
+    <div class="controller-top"><span id="phoneCount" class="pill">0 / 30 players</span><button id="disconnect" class="text-btn">Disconnect</button></div>
+    <section id="registerPanel" class="panel registration">
+      <div class="section-head"><h2 id="regTitle">Add player</h2><button id="cancelEdit" class="text-btn" hidden>Cancel edit</button><button id="undoStep" class="text-btn" hidden>Undo</button></div>
+      <div class="name-row"><input id="nameInput" maxlength="32" placeholder="Pupil's name" autocomplete="off" aria-label="Pupil name"><button id="namesBtn" class="secondary compact">Names</button></div>
+      <div id="namesBox" hidden><textarea id="namesInput" rows="4" placeholder="Paste one name per line" aria-label="List of pupil names"></textarea><button id="useNames" class="secondary compact">Use names</button></div>
+      <div class="step-label"><span id="stepNum">1</span><strong id="stepText">Choose a colour</strong></div>
+      <div id="colours" class="colours" role="group" aria-label="Top colours"></div>
+      <canvas id="pickCanvas" aria-label="Tap to select spawn point, then movement direction" tabindex="0"></canvas>
+      <div class="hint" id="regMsg" role="status">Enter a name, then tap colour, spawn, direction.</div>
+      <button id="retryReg" class="primary" hidden>Register</button>
+    </section>
+    <section id="hostArenaPanel" class="panel compact-panel"><label for="hostArena">Arena</label><select id="hostArena"></select></section>
+    <section id="phoneRosterPanel" class="panel"><div class="section-head"><h2>Players</h2><span id="remainingPhone" class="hint"></span></div><div id="phoneRoster" class="roster"></div></section>
+    <section id="phoneResults" class="panel" hidden><h2>Results</h2><div id="phoneRanks" class="rank-list"></div></section>
+    <div class="phone-actions"><button id="hostStart" class="primary big">Start Battle</button><button id="hostPause" class="secondary" hidden>Pause</button><button id="hostRestart" class="secondary" hidden>Restart</button><button id="hostEnd" class="danger" hidden>End Battle</button><button id="hostSetup" class="secondary" hidden>Back to Setup</button></div>
+    <p id="fullscreenHint" class="hint" hidden>Tap Full screen on the smartboard once to hide browser chrome.</p><p id="actionMsg" class="hint" role="status"></p>
+  </section>
+</main>
+<dialog id="localDialog"><div class="section-head"><h2>Add player locally</h2><button id="closeLocal" class="text-btn">Close</button></div><input id="localName" maxlength="32" placeholder="Pupil's name"><div class="step-label"><span id="localStepNum">1</span><strong id="localStepText">Choose a colour</strong></div><div id="localColours" class="colours"></div><canvas id="localCanvas" aria-label="Choose launch point and direction"></canvas><p id="localMsg" class="hint" role="status"></p><button id="localRetry" class="primary" hidden>Register</button></dialog>
+</body></html>
