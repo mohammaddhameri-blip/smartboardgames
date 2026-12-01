@@ -34,3 +34,22 @@ for(let i=0;i<30;i++)a.step();
 assert(a.tops[0].vx<0&&a.tops[1].vx>0,'equal-mass head-on rebound');
 assert(Math.abs(a.tops[0].spin-a.tops[1].spin)<1e-7,'symmetric spin loss');
 console.log('All physics tests passed.');
+
+// Sketches are optional, bounded image data and do not change battle mechanics.
+const artwork='data:image/webp;base64,UklGRg==';
+assert(P.validDrawing(null));
+assert(P.validDrawing(artwork));
+assert(P.validDrawing('data:image/png;base64,YQ=='));
+assert(!P.validDrawing('data:image/svg+xml;base64,YQ=='));
+assert(!P.validDrawing('https://example.com/image.png'));
+assert(!P.validDrawing('data:image/webp;base64,'+'A'.repeat(P.DRAWING_MAX)));
+assert(!P.validDrawing({}));
+const standard=grid(30,'bowl'),custom=standard.map(p=>({...p,drawing:artwork}));
+assert(custom.every(p=>!P.validatePlayer(p,custom,'bowl',p.id)));
+assert(P.validatePlayer({...custom[0],drawing:'bad'},custom,'bowl',custom[0].id));
+const originalBattle=new P.Battle(standard),sketchBattle=new P.Battle(custom);
+for(let i=0;i<80/P.DT+10&&!originalBattle.done;i++){originalBattle.step();sketchBattle.step();}
+assert.deepEqual(sketchBattle.results,originalBattle.results);
+assert(sketchBattle.tops.every(p=>p.drawing===artwork));
+assert(JSON.stringify({players:custom.map(p=>({...p,drawing:'data:image/webp;base64,'+'A'.repeat(5476)}))}).length<180000);
+console.log('Custom sketch validation, 30-player state budget and equal physics passed.');

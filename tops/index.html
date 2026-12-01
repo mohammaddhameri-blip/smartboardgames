@@ -6,10 +6,10 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script defer src="physics.js"></script><script defer src="app.js"></script>
+<script defer src="physics.js"></script><script defer src="drawing.js"></script><script defer src="app.js"></script>
 </head><body>
 <main id="board" hidden>
-  <header class="topbar"><a href="../" class="back" aria-label="Game library">‹ Games</a><div class="wordmark">T<span>O</span>PS</div><div class="header-right"><span id="boardCount" class="pill">0 / 30</span><button id="fullBtn" class="secondary" aria-label="Enable full screen">⛶ Full screen</button></div></header>
+  <header class="topbar"><a href="../" class="back" aria-label="Game library">‹ Games</a><div class="wordmark">T<span>O</span>PS <small>v1.1</small></div><div class="header-right"><span id="boardCount" class="pill">0 / 30</span><button id="fullBtn" class="secondary" aria-label="Enable full screen">⛶ Full screen</button></div></header>
   <section class="board-layout">
     <aside id="setup" class="setup">
       <section class="panel pair-panel">
@@ -33,7 +33,7 @@
   </section>
 </main>
 <main id="phone" class="phone" hidden>
-  <header class="phone-bar"><div class="wordmark">T<span>O</span>PS <small>HOST</small></div><span id="phoneStatus" class="status">Not paired</span></header>
+  <header class="phone-bar"><div class="wordmark">T<span>O</span>PS <small>HOST · v1.1</small></div><span id="phoneStatus" class="status">Not paired</span></header>
   <section id="connectPanel" class="panel"><h2>Pair smartboard</h2><form id="connectForm" class="inline"><input id="roomInput" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" aria-label="Smartboard room code" required><button class="primary">Connect</button></form><div id="connectMsg" class="hint" role="status">Enter the code displayed on the smartboard.</div></section>
   <section id="controller" hidden>
     <div class="controller-top"><span id="phoneCount" class="pill">0 / 30 players</span><button id="disconnect" class="text-btn">Disconnect</button></div>
@@ -41,6 +41,7 @@
       <div class="section-head"><h2 id="regTitle">Add player</h2><button id="cancelEdit" class="text-btn" hidden>Cancel edit</button><button id="undoStep" class="text-btn" hidden>Undo</button></div>
       <div class="name-row"><input id="nameInput" maxlength="32" placeholder="Pupil's name" autocomplete="off" aria-label="Pupil name"><button id="namesBtn" class="secondary compact">Names</button></div>
       <div id="namesBox" hidden><textarea id="namesInput" rows="4" placeholder="Paste one name per line" aria-label="List of pupil names"></textarea><button id="useNames" class="secondary compact">Use names</button></div>
+      <div class="drawing-choice" id="phoneDrawing"></div>
       <div class="step-label"><span id="stepNum">1</span><strong id="stepText">Choose a colour</strong></div>
       <div id="colours" class="colours" role="group" aria-label="Top colours"></div>
       <canvas id="pickCanvas" aria-label="Tap to select spawn point, then movement direction" tabindex="0"></canvas>
@@ -54,5 +55,15 @@
     <p id="fullscreenHint" class="hint" hidden>Tap Full screen on the smartboard once to hide browser chrome.</p><p id="actionMsg" class="hint" role="status"></p>
   </section>
 </main>
-<dialog id="localDialog"><div class="section-head"><h2>Add player locally</h2><button id="closeLocal" class="text-btn">Close</button></div><input id="localName" maxlength="32" placeholder="Pupil's name"><div class="step-label"><span id="localStepNum">1</span><strong id="localStepText">Choose a colour</strong></div><div id="localColours" class="colours"></div><canvas id="localCanvas" aria-label="Choose launch point and direction"></canvas><p id="localMsg" class="hint" role="status"></p><button id="localRetry" class="primary" hidden>Register</button></dialog>
+<dialog id="localDialog"><div class="section-head"><h2>Add player locally</h2><button id="closeLocal" class="text-btn">Close</button></div><input id="localName" maxlength="32" placeholder="Pupil's name"><div class="drawing-choice" id="localDrawing"></div><div class="step-label"><span id="localStepNum">1</span><strong id="localStepText">Choose a colour</strong></div><div id="localColours" class="colours"></div><canvas id="localCanvas" aria-label="Choose launch point and direction"></canvas><p id="localMsg" class="hint" role="status"></p><button id="localRetry" class="primary" hidden>Register</button></dialog>
+<dialog id="drawingStudio" aria-labelledby="drawTitle">
+  <div class="section-head"><h2 id="drawTitle">Draw your top</h2><button id="drawClose" class="text-btn" type="button">Close</button></div>
+  <div class="draw-tools"><label class="file-btn secondary">📷 Photo<input type="file" accept="image/*" capture="environment" id="drawCamera"></label><label class="file-btn secondary">↑ Upload<input type="file" accept="image/*" id="drawUpload"></label></div>
+  <canvas id="drawCanvas" width="384" height="384" aria-label="Draw a top viewed from above"></canvas>
+  <div class="draw-tools" id="drawPalette" aria-label="Pen colours"></div>
+  <div class="draw-tools"><label class="draw-size">Brush <input id="drawSize" type="range" min="3" max="30" value="9"></label><button id="drawErase" class="secondary compact" type="button" aria-pressed="false">Eraser</button><button id="drawUndo" class="secondary compact" type="button">Undo</button><button id="drawClear" class="secondary compact" type="button">Clear</button></div>
+  <div class="draw-tools"><button id="drawRotate" class="secondary compact" type="button">↻ Rotate</button><button id="drawFlip" class="secondary compact" type="button">↔ Flip</button><button id="drawClean" class="secondary compact" type="button">Remove paper</button></div>
+  <p class="hint" id="drawMsg" role="status">Draw from above, or photograph a sketch.</p>
+  <button id="drawSave" class="primary big" type="button">Use this top</button>
+</dialog>
 </body></html>

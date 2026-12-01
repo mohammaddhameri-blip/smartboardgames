@@ -16,9 +16,12 @@ function validSpawn(x,y,players,arena,ignore){
   if(arena==='obstacle'&&OBSTACLES.some(o=>Math.hypot(x-o.x,y-o.y)<r+o.r+.012))return 'Choose a point away from obstacles.';
   return '';
 }
+const DRAWING_MAX=5500;
+function validDrawing(s){return s==null||s===""||(typeof s==="string"&&s.length<=DRAWING_MAX&&/^data:image\/(png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s));}
 function validatePlayer(p,players,arena,ignore){
   if(!p||typeof p.name!=='string'||!p.name.trim()||p.name.trim().length>32)return 'Enter a name (1–32 characters).';
   if(!PALETTE.includes(p.color))return 'Choose a colour.';
+  if(!validDrawing(p.drawing))return 'Invalid drawing. Please save it again.';
   if(!Number.isFinite(p.angle))return 'Choose a direction.';
   return validSpawn(p.x,p.y,players,arena,ignore);
 }
@@ -96,5 +99,5 @@ class Battle {
     });
   }
 }
-return {MAX,DT,ARENAS,OBSTACLES,PALETTE,radius,validSpawn,validatePlayer,Battle,clamp};
+return {MAX,DT,DRAWING_MAX,validDrawing,ARENAS,OBSTACLES,PALETTE,radius,validSpawn,validatePlayer,Battle,clamp};
 });

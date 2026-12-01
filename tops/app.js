@@ -39,11 +39,31 @@ function arrow(ctx,x,y,angle,length,color){
   ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length,0);ctx.stroke();
   ctx.beginPath();ctx.moveTo(length+4,0);ctx.lineTo(length-6,-5);ctx.lineTo(length-6,5);ctx.closePath();ctx.fill();ctx.restore();
 }
+const drawingCache=new Map();
+function imageFor(src){
+  if(!src)return null;
+  if(drawingCache.has(src))return drawingCache.get(src);
+  if(!P.validDrawing(src))return null;
+  {const img=new Image();img.src=src;img.onload=()=>{
+    const sprite=document.createElement('canvas');sprite.width=sprite.height=160;const c=sprite.getContext('2d');
+    for(let i=0;i<8;i++){const a=i*Math.PI/4;c.drawImage(img,4+Math.cos(a)*2.5,4+Math.sin(a)*2.5,152,152);}
+    c.globalCompositeOperation='source-in';c.fillStyle='#eaf1f6';c.fillRect(0,0,160,160);
+    c.globalCompositeOperation='source-over';c.drawImage(img,4,4,152,152);img.sprite=sprite;
+  };drawingCache.set(src,img);if(drawingCache.size>90)drawingCache.delete(drawingCache.keys().next().value);}
+  return drawingCache.get(src);
+}
 function topDraw(ctx,x,y,r,p,playing){
   const phase=p.rotation||0,spin=p.spin??1;
   ctx.save();ctx.translate(x,y);if(playing&&spin<.25)ctx.transform(1,Math.sin(phase*.8)*.12,0,.8+.2*spin,0,0);
   const shadow=ctx.createRadialGradient(3,5,0,3,5,r*1.75);shadow.addColorStop(0,'#000a');shadow.addColorStop(1,'#0000');ctx.fillStyle=shadow;ctx.fillRect(-r*2,-r*2,r*4,r*4);
-  ctx.rotate(phase);const metal=ctx.createLinearGradient(-r,-r,r,r);metal.addColorStop(0,'#f3f9ff');metal.addColorStop(.18,'#7c91a5');metal.addColorStop(.56,'#202f3d');metal.addColorStop(.86,'#b5c4d3');metal.addColorStop(1,'#516477');
+  ctx.rotate(phase);
+  const artwork=imageFor(p.drawing);
+  if(artwork?.complete&&artwork.naturalWidth){
+    // A subtle coloured rim makes the unchanged circular collision boundary visible.
+    ctx.beginPath();ctx.arc(0,0,r*.99,0,Math.PI*2);ctx.strokeStyle=p.color;ctx.globalAlpha=.55;ctx.lineWidth=Math.max(1.2,r*.065);ctx.stroke();ctx.globalAlpha=1;
+    ctx.drawImage(artwork.sprite||artwork,-r,-r,r*2,r*2);ctx.restore();return;
+  }
+  const metal=ctx.createLinearGradient(-r,-r,r,r);metal.addColorStop(0,'#f3f9ff');metal.addColorStop(.18,'#7c91a5');metal.addColorStop(.56,'#202f3d');metal.addColorStop(.86,'#b5c4d3');metal.addColorStop(1,'#516477');
   ctx.beginPath();for(let i=0;i<24;i++){let a=i*Math.PI/12,rr=r*(i%3===0?1: i%3===1?.91:.97);ctx[i===0?'moveTo':'lineTo'](Math.cos(a)*rr,Math.sin(a)*rr)}ctx.closePath();ctx.fillStyle=metal;ctx.fill();ctx.lineWidth=1;ctx.strokeStyle='#d8e7f4';ctx.stroke();
   ctx.beginPath();ctx.arc(0,0,r*.81,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();ctx.strokeStyle='#111a24';ctx.lineWidth=r*.085;ctx.stroke();
   for(let i=0;i<3;i++){ctx.save();ctx.rotate(i*Math.PI*2/3);ctx.beginPath();ctx.moveTo(r*.2,-r*.15);ctx.lineTo(r*.73,-r*.34);ctx.lineTo(r*.64,r*.12);ctx.closePath();ctx.fillStyle='#ffffff91';ctx.fill();ctx.restore()}
@@ -78,7 +98,7 @@ function renderArena(canvas,players,arena,opt={}){
   }
   if(opt.labels)for(const p of players){if(opt.playing&&!p.alive)continue;const q=point(p);const sz=Math.max(11,Math.min(20,tr*.68));ctx.font='750 '+sz+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';const name=p.name.length>21?p.name.slice(0,19)+'…':p.name;const ly=q.y+tr+sz*.8;
     ctx.lineJoin='round';ctx.strokeStyle='#0b1119';ctx.lineWidth=4;ctx.strokeText(name,q.x,ly);ctx.fillStyle='#fff';ctx.fillText(name,q.x,ly);}
-  if(opt.draft?.point){const q=point(opt.draft.point);ctx.beginPath();ctx.arc(q.x,q.y,tr*1.35,0,2*Math.PI);ctx.lineWidth=2.4;ctx.strokeStyle='#ffffff';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);topDraw(ctx,q.x,q.y,tr,{color:opt.draft.color,rotation:0},false);if(Number.isFinite(opt.draft.angle))arrow(ctx,q.x,q.y,opt.draft.angle,tr*2.7,'#fff');}
+  if(opt.draft?.point){const q=point(opt.draft.point);ctx.beginPath();ctx.arc(q.x,q.y,tr*1.35,0,2*Math.PI);ctx.lineWidth=2.4;ctx.strokeStyle='#ffffff';ctx.setLineDash([4,4]);ctx.stroke();ctx.setLineDash([]);topDraw(ctx,q.x,q.y,tr,{color:opt.draft.color,drawing:opt.draft.drawing,rotation:0},false);if(Number.isFinite(opt.draft.angle))arrow(ctx,q.x,q.y,opt.draft.angle,tr*2.7,'#fff');}
   if(opt.impacts)for(const e of opt.impacts){let q=point(e),t=e.life/.25;ctx.globalAlpha=t;ctx.strokeStyle='#ffdca3';ctx.lineWidth=2;ctx.beginPath();ctx.arc(q.x,q.y,tr*(.5+2*(1-t)),0,2*Math.PI);ctx.stroke();ctx.globalAlpha=1;}
   return g;
 }
@@ -86,8 +106,8 @@ function renderArena(canvas,players,arena,opt={}){
    Choosing direction submits immediately if the name is ready. */
 class Picker {
   constructor(o){
-    this.o=o;this.color=null;this.point=null;this.angle=null;this.edit=null;this.busy=false;this.draftId=randomId();
-    this.swatches=P.PALETTE.map((c,i)=>{const b=el('button','swatch');b.type='button';b.style.background=c;b.title=colors[i];b.setAttribute('aria-label',colors[i]);b.onclick=()=>{if(this.busy)return;this.color=c;this.point=null;this.angle=null;this.update();};o.colors.append(b);return b});
+    this.o=o;this.color=null;this.point=null;this.angle=null;this.drawing=null;this.edit=null;this.busy=false;this.draftId=randomId();
+    this.swatches=P.PALETTE.map((c,i)=>{const b=el('button','swatch');b.type='button';b.style.background=c;b.title=colors[i];b.setAttribute('aria-label',colors[i]);b.onclick=()=>{if(this.busy)return;this.color=c;if(!this.edit){this.point=null;this.angle=null;}this.update();};o.colors.append(b);return b});
     o.canvas.addEventListener('pointerdown',e=>{if(this.busy)return;e.preventDefault();if(!this.color){this.tell('Choose a colour first.',true);return;}
       const g=geometry(o.canvas),rect=o.canvas.getBoundingClientRect(),x=(e.clientX-rect.left-g.cx)/g.r,y=(e.clientY-rect.top-g.cy)/g.r;
       if(!this.point||this.angle!==null){let err=P.validSpawn(x,y,state.players,state.arena,this.edit);if(err){this.tell(err,true);return;}this.point={x,y};this.angle=null;this.update();return;}
@@ -97,27 +117,35 @@ class Picker {
     o.name.addEventListener('keydown',e=>{if(e.key==='Enter'&&this.angle!==null){e.preventDefault();this.submit()}});
     o.name.addEventListener('input',()=>{if(this.angle!==null)this.update()});
     o.retry.onclick=()=>this.submit();
+    this.drawButton=el('button','secondary compact','✎ Draw your top');this.drawButton.type='button';
+    this.drawButton.onclick=()=>{if(this.busy)return;window.TopsDrawing.open(this.drawing,drawing=>{if(this.busy)return false;this.drawing=drawing;this.update();return true;});};
+    this.removeDrawing=el('button','text-btn','Use standard');this.removeDrawing.type='button';this.removeDrawing.onclick=()=>{if(!this.busy){this.drawing=null;this.update()}};
+    o.drawing.append(this.drawButton,this.removeDrawing);
     new ResizeObserver(()=>this.draw()).observe(o.canvas);
   }
   tell(s,error=false){msg(this.o.message,s,error)}
-  reset(clearName=true){this.color=null;this.point=null;this.angle=null;this.edit=null;this.busy=false;this.draftId=randomId();if(clearName)this.o.name.value='';this.update()}
-  startEdit(p){this.reset(false);this.edit=p.id;this.o.name.value=p.name;this.update();}
+  reset(clearName=true){this.color=null;this.point=null;this.angle=null;this.drawing=null;this.edit=null;this.busy=false;this.draftId=randomId();if(clearName)this.o.name.value='';this.update()}
+  startEdit(p){this.reset(false);this.edit=p.id;this.o.name.value=p.name;this.color=p.color;this.point={x:p.x,y:p.y};this.angle=p.angle;this.drawing=p.drawing||null;this.update();}
   undo(){if(this.busy)return;if(this.angle!==null)this.angle=null;else if(this.point)this.point=null;else this.color=null;this.update()}
   update(){
     const o=this.o;let n=!this.color?1:!this.point?2:!Number.isFinite(this.angle)?3:4;
     o.num.textContent=n===4?'✓':n;o.step.textContent=['','Choose a colour','Tap spawn point','Tap launch direction','Ready to register'][n];
     for(let i=0;i<this.swatches.length;i++){let selected=P.PALETTE[i]===this.color;this.swatches[i].classList.toggle('selected',selected);this.swatches[i].setAttribute('aria-pressed',String(selected));this.swatches[i].disabled=this.busy;}
-    o.retry.hidden=n!==4;o.retry.disabled=this.busy;
+    this.drawButton.replaceChildren();
+    if(this.drawing){const thumb=el('img');thumb.src=this.drawing;thumb.alt='Custom top preview';this.drawButton.append(thumb,document.createTextNode('Edit drawing'));}
+    else this.drawButton.textContent='✎ Draw your top';
+    this.drawButton.disabled=this.busy;this.removeDrawing.hidden=!this.drawing;this.removeDrawing.disabled=this.busy;
+    o.retry.textContent=this.edit?'Save changes':'Register';o.retry.hidden=n!==4;o.retry.disabled=this.busy;
     if(o.undo)o.undo.hidden=n===1;if(o.cancel)o.cancel.hidden=!this.edit;
     if(o.title)o.title.textContent=this.edit?'Edit player':'Add player';
-    this.tell(this.busy?'Registering…':n===1?'Choose a colour, then tap the arena twice.':n===2?'Choose a free starting position.':n===3?'Tap anywhere in the direction to launch.':'Enter the name if needed, then press Register.');
+    this.tell(this.busy?'Registering…':n===1?'Choose a colour, then tap the arena twice.':n===2?'Choose a free starting position.':n===3?'Tap anywhere in the direction to launch.':(this.edit?'Save changes when ready.':'Enter the name if needed, then press Register.'));
     this.draw();
   }
-  draw(){renderArena(this.o.canvas,state.players.filter(p=>p.id!==this.edit),state.arena,{draft:{color:this.color,point:this.point,angle:this.angle},edit:!!this.edit,labels:false})}
+  draw(){renderArena(this.o.canvas,state.players.filter(p=>p.id!==this.edit),state.arena,{draft:{color:this.color,point:this.point,angle:this.angle,drawing:this.drawing},edit:!!this.edit,labels:false})}
   async submit(){
     if(this.busy||!this.color||!this.point||!Number.isFinite(this.angle))return;
     const name=this.o.name.value.trim();if(!name){this.tell('Enter the pupil’s name.',true);this.o.name.focus();return;}
-    const p={id:this.edit||this.draftId,name,color:this.color,x:this.point.x,y:this.point.y,angle:this.angle};
+    const p={id:this.edit||this.draftId,name,color:this.color,x:this.point.x,y:this.point.y,angle:this.angle,drawing:this.drawing};
     const err=P.validatePlayer(p,state.players,state.arena,this.edit|| (state.players.some(q=>q.id===p.id)?p.id:null));if(err){this.tell(err,true);return;}
     const wasEdit=this.edit;this.busy=true;this.update();try{await this.o.submit(p,wasEdit);this.reset();this.o.after?.(p,wasEdit);this.tell(wasEdit?'Player updated.':'Registered: '+name);}
     catch(e){this.busy=false;this.update();this.tell(e.message||'Unable to register.',true);}
@@ -125,7 +153,7 @@ class Picker {
 }
 function roster(node,players,canEdit,onRemove,onEdit){
   node.replaceChildren();if(!players.length){node.append(el('p','hint','No players yet.'));return;}
-  for(const p of players){const row=el('div','roster-row'),dot=el('span','dot');dot.style.background=p.color;row.append(dot,el('span','roster-name',p.name));
+  for(const p of players){const row=el('div','roster-row'),dot=el('span','dot');dot.style.background=p.color;row.append(dot);if(p.drawing&&P.validDrawing(p.drawing)){const thumb=el('img','roster-thumb');thumb.src=p.drawing;thumb.alt='Custom top';row.append(thumb)}row.append(el('span','roster-name',p.name));
     if(canEdit&&onEdit){const b=el('button','','Edit');b.onclick=()=>onEdit(p);row.append(b)}
     if(canEdit){const b=el('button','','×');b.setAttribute('aria-label','Remove '+p.name);b.onclick=()=>onRemove(p.id);row.append(b)}node.append(row);}
 }
@@ -175,7 +203,7 @@ function apply(action,data={}){
     if(action==='edit'&&idx===-1)throw Error('Player is no longer registered.');
     if(idx===-1&&state.players.length>=P.MAX)throw Error('Arena is full (30 players).');
     let err=P.validatePlayer(p,state.players,state.arena,idx<0?null:p.id);if(err)throw Error(err);
-    let player={id:p.id,name:p.name.trim(),color:p.color,x:p.x,y:p.y,angle:p.angle};
+    let player={id:p.id,name:p.name.trim(),color:p.color,x:p.x,y:p.y,angle:p.angle,drawing:p.drawing||null};
     if(idx<0)state.players.push(player);else state.players[idx]=player;
   }else if(action==='remove'){if(state.phase!=='lobby')throw Error('Battle in progress.');state.players=state.players.filter(p=>p.id!==data.id);}
   else if(action==='arena'){
@@ -225,7 +253,7 @@ async function boardInit(){
   $('boardStart').onclick=()=>apply('start');$('again').onclick=()=>apply('start');$('backSetup').onclick=()=>apply('setup');
   $('localPause').onclick=()=>apply(state.phase==='paused'?'resume':'pause');$('localEnd').onclick=()=>apply('end');
   $('localAdd').onclick=()=>{localPicker.reset();$('localDialog').showModal();};$('closeLocal').onclick=()=>$('localDialog').close();
-  localPicker=new Picker({name:$('localName'),colors:$('localColours'),canvas:$('localCanvas'),num:$('localStepNum'),step:$('localStepText'),message:$('localMsg'),retry:$('localRetry'),submit:async(p,edit)=>apply(edit?'edit':'add',{player:p}),after:()=>$('localDialog').close()});localPicker.update();
+  localPicker=new Picker({name:$('localName'),drawing:$('localDrawing'),colors:$('localColours'),canvas:$('localCanvas'),num:$('localStepNum'),step:$('localStepText'),message:$('localMsg'),retry:$('localRetry'),submit:async(p,edit)=>apply(edit?'edit':'add',{player:p}),after:()=>$('localDialog').close()});localPicker.update();
   updateBoard();requestAnimationFrame(runFrame);
   await openChannel(room,{
     hello:p=>{
@@ -297,7 +325,7 @@ async function connectPhone(code){
 }
 function phoneInit(){
   $('phone').hidden=false;document.title='TOPS Host';$('manifest').href='host.webmanifest';
-  phonePicker=new Picker({name:$('nameInput'),colors:$('colours'),canvas:$('pickCanvas'),num:$('stepNum'),step:$('stepText'),message:$('regMsg'),retry:$('retryReg'),undo:$('undoStep'),cancel:$('cancelEdit'),title:$('regTitle'),
+  phonePicker=new Picker({name:$('nameInput'),drawing:$('phoneDrawing'),colors:$('colours'),canvas:$('pickCanvas'),num:$('stepNum'),step:$('stepText'),message:$('regMsg'),retry:$('retryReg'),undo:$('undoStep'),cancel:$('cancelEdit'),title:$('regTitle'),
     submit:(p,edit)=>command(edit?'edit':'add',{player:p}),after:(p,edit)=>{if(!edit&&currentName()&&p.name===currentName()){queueIndex++;write('tops-name-index',queueIndex);}setNextName();updatePhone();}});
   phonePicker.update();setNextName();$('undoStep').onclick=()=>phonePicker.undo();$('cancelEdit').onclick=()=>{phonePicker.reset();setNextName();updatePhone()};
   $('namesBtn').onclick=()=>{$('namesBox').hidden=!$('namesBox').hidden;$('namesInput').value=chosenNames.slice(queueIndex).join('\n')};

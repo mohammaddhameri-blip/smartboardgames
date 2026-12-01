@@ -3,7 +3,9 @@
 A classroom spinning-top game supporting 2–30 players with a paired phone controller.
 It is independent of the other Smartboard Games and uses a browser-based fixed-step
 physics simulation on the smartboard. All tops have the same mass, launch speed and
-initial spin; their starting positions and launch angles provide the strategy.
+initial spin; their starting positions and launch angles provide the strategy. Custom
+artwork spins with the top; it is fitted to the same circular collision radius
+for fair competition. Sketch shape is visual only in v1.1.
 
 ## Play
 1. Open the [smartboard arena](https://mohammaddhameri-blip.github.io/smartboardgames/tops/).
@@ -12,11 +14,17 @@ initial spin; their starting positions and launch angles provide the strategy.
    and enter the displayed room code, or scan the QR code.
 3. Type a pupil's given name, or use **Names** to paste a class list (one name
    per line). The list advances automatically after each registration.
-4. Tap a colour, tap a starting point, then tap a direction. The third tap
+4. Optional: tap **Draw your top** to draw on the canvas, take a photo of a paper
+   sketch or upload a drawing. Draw it from above. Use the pen colours, eraser,
+   undo, rotation and flip; photos have automatic light-paper removal and
+   auto-fit. Choose **Use this top** to attach the picture.
+5. Tap a colour, tap a starting point, then tap a direction. The third tap
    registers the named top immediately. The phone confirms registration.
-5. Select an arena and start the battle. All tops launch after three seconds.
+   Use Edit next to any pupil to change their drawing or launch settings. The
+   standard top remains available with no drawing required.
+6. Select an arena and start the battle. All tops launch after three seconds.
    Pause, resume, restart or end from the paired phone.
-6. The last spinning top wins; simultaneous eliminations may tie. Battle Again
+7. The last spinning top wins; simultaneous eliminations may tie. Battle Again
    retains the same pupils and launch selections. Back to Setup lets them edit
    their colour, spawn and direction.
 
@@ -34,4 +42,5 @@ tap Full screen at setup or install the fullscreen PWA to remove browser chrome 
 ```sh
 node tops/tests/physics.test.cjs
 node --check tops/app.js
+node --check tops/drawing.js
 ```
