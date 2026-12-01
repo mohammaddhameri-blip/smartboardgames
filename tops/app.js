@@ -339,5 +339,5 @@ function phoneInit(){
   const code=normalizeRoom(params.get('room'));if(code.length===8)connectPhone(code);
 }
 if(isPhone)phoneInit();else boardInit();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js?v=1.1.1').catch(()=>{});
 })();
