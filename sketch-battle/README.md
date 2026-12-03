@@ -1,6 +1,15 @@
-# Sketch Battle — Multibot Bowl v0.5
+# Sketch Battle — Multibot Bowl v0.7
 
-Sketch Battle is an automatic multibot battlebot game in the `smartboardgames` collection. Pupils draw or scan their chassis, move four standardized wheels, mount up to two independently sized drill/hammer/slasher weapons, and launch their robots into a concave bowl arena.
+Sketch Battle is an automatic multibot battlebot game in the `smartboardgames` collection. Pupils draw or scan their chassis, move four standardized wheels, mount zero, one or two independently sized drill/hammer/slasher weapons, and launch their robots into a concave bowl arena.
+
+## Drawing studio v0.7
+
+- **Draw** opens a dedicated full-screen white top-view canvas with the Sketch Rally-style palette, pen, eraser, brush size, square, circle, polygon (3–8 sides), undo, redo and clear.
+- Double-tap (or double-click) any solid shape or weapon to show corner handles and a round rotation handle. Drag inside the selection to move it; drag a corner to change width and height independently. Shapes can be duplicated, deleted, or moved forward/backward in the layer stack.
+- Weapon 1 and Weapon 2 are independent dropdowns with None, Drill, Hammer and Slasher. A weapon appears automatically at the front/rear and can be moved. Both slots may use the same type. Collision-only bots with no weapons are supported.
+- Each weapon's dimensions can be scaled independently from 50% to 200%, with its mount fixed during resize. Larger weapons have greater potential damage and mass as well as size-specific contact reach. Weapon mass and its position affect acceleration, maximum speed and turning in the existing approximate 2.5D engine.
+- Move the four wheels on the same canvas; Auto-place suggests mounts. Done keeps the editable artwork as the draft; Save bot registers it after mounting validation. Cancel discards the studio edits. Saved artwork and slot assignments survive reload and roster export.
+- Existing photo/phone scans remain editable, including the original outline and precision controls. Connected digital silhouettes retain concave corners; disconnected marks have an approximate single-body collision envelope.
 
 ## What is implemented
 
@@ -54,7 +63,7 @@ For larger groups the physics integration uses 90–120 fixed steps/second rathe
 
 **More freedom in drawing.** trace.js uses a contour-first detector to preserve many irregular and inward-pointing chassis edges. If tracing is unclear, the legacy convex hull fallback or manual point editing remains available. The smartboard workshop is where the teacher confirms and corrects the bot geometry.
 
-**Precise equipment.** Select any of the four standardized wheels or either equipped weapon and set X/Y coordinates or nudge by 1, 5 or 10 editor pixels. Each weapon has its own type (drill, hammer, slasher), orientation and 50–200% size slider. Use Add weapon to equip a second weapon and Remove selected weapon to return to one. Larger weapons reach farther; weapon damage per attack remains unchanged. Each weapon can attack, take damage and detach independently. Imported and locally saved single-weapon bots migrate automatically at their existing size (100%). Auto-place proposes wheel and weapon positions; all mounts must pass the existing validation before saving.
+**Precise equipment.** Select any of the four standardized wheels or either equipped weapon and set X/Y coordinates or nudge by 1, 5 or 10 editor pixels. The drawing studio now exposes separate Weapon 1/2 dropdowns, direct corner resizing and rotation (see v0.7 above). Larger weapons reach farther according to their dimensions; damage and mass scale with weapon size. Each weapon can attack, take damage and detach independently. Imported and locally saved single-weapon bots migrate automatically at their existing size (100%). Auto-place proposes wheel and weapon positions; all mounts must pass the existing validation before saving.
 
 **30-pupil competition.** The garage can hold more saved designs, but each single-elimination classroom competition accepts 2–30 participants. Battles remain 1v1, with two robots fighting at once. Knockout matches, evenly spread first-round byes, winner progression, rematches for draws, bracket persistence and CSV results are included. This is **not** a 30-robot simultaneous free-for-all.
 

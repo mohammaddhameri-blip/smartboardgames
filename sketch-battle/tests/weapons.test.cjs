@@ -40,7 +40,7 @@ test("old saves migrate without losing type, mount or angle; imports enforce at 
  const {c}=setup();const b=clone(c.draft);delete b.weapons;
  b.weapon={type:"hammer",x:333,y:250,angle:0};
  const migrated=c.cleanBot(b);
- assert.deepEqual(clone(migrated.weapons),[{...b.weapon,size:1}]);
+ assert.deepEqual(clone(migrated.weapons),[{...b.weapon,size:1,slot:0,widthScale:1,lengthScale:1}]);
  const repaired=c.cleanBot({...b,weapons:[{...b.weapon,size:9},{...b.weapon,size:.1},{type:"slasher"}]});
  assert.deepEqual(clone(repaired.weapons.map(w=>w.size)),[2,.5]);
 });
@@ -60,8 +60,9 @@ test("Workshop controls equip, independently resize and rotate, persist, and rem
  // Different mounts are required, but choosing the same type is allowed.
  Object.assign(c.draft.weapons[1],c.draft.weapons[0]);
  assert.equal(c.allWeaponsOK(),false);
- $("weaponSlot2").onclick();$("removeWeapon").onclick();$("removeWeapon").onclick();
- assert.equal(c.draft.weapons.length,1);
+ $("weaponSlot2").onclick();$("removeWeapon").onclick();
+ assert.equal(c.draft.weapons.length,1);$("removeWeapon").onclick();
+ assert.equal(c.draft.weapons.length,0);assert.equal(c.allWeaponsOK(),true);
 });
 test("every type has greater physical reach when sized up, scaled with the arena bot size",()=>{
  const {c}=setup();
@@ -139,4 +140,29 @@ test("precision controls address weapon two rather than overwriting weapon one",
  assert.deepEqual(clone(c.draft.weapons[0]),first);assert.equal(c.draft.weapons[1].x,second.x+5);
  c.draft.weapons.pop();context.refreshPrecision();
  assert.equal(option.disabled,true);assert.equal($("sbTarget").value,"weapon0");
+});
+
+test("weapon width and length change independently, with matching physical range, mass and damage",()=>{
+ const {c}=setup(),f=make(c,"drill"),w=f.bot.weapons[0],enemy=target(c,400,210);
+ w.widthScale=2;w.lengthScale=.5;
+ assert.equal(c.weaponContact(f,w,enemy),null,"a wider drill does not automatically grow longer");
+ w.lengthScale=2;assert.ok(c.weaponContact(f,w,enemy));
+ const short={...w,widthScale:1,lengthScale:1},long={...w,widthScale:2,lengthScale:2};
+ assert.ok(c.weaponMass(long)>c.weaponMass(short));assert.ok(c.weaponImpact(long)>c.weaponImpact(short));
+ const bot=vm.runInContext("defaultBot()",c),bare={...bot,weapons:[]};
+ const heavy={...bot,weapons:[long]};
+ const u=c.fighter(bare,400,0,0,0,90),v=c.fighter(heavy,400,0,0,0,90);
+ assert.ok(v.mass>u.mass);assert.ok(v.speed<u.speed);assert.ok(v.turn<u.turn);
+ assert.ok(Number.isFinite(c.battleScore(u)));
+});
+test("empty and second-slot-only saves survive reload and remain valid combatants",()=>{
+ const {c}=setup(),b=clone(c.draft);
+ b.weapons=[];let restored=c.cleanBot(b);
+ assert.equal(restored.weapons.length,0);
+ const bare=c.fighter(restored,400,0,0,0,90);assert.equal(bare.weaponStates.length,0);
+ assert.ok(Number.isFinite(c.battleScore(bare)));
+ c.updateWeaponAnimation(bare,[bare],.1);
+ b.weapons=[{type:"hammer",slot:1,x:400,y:355,angle:90,widthScale:.7,lengthScale:1.8}];
+ restored=c.cleanBot(b);
+ assert.equal(restored.weapons[0].slot,1);assert.equal(restored.weapons[0].widthScale,.7);assert.equal(restored.weapons[0].lengthScale,1.8);
 });
