@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1422">
-<title>Sketch Battle — Multibot Bowl v0.5</title>
+<title>Sketch Battle — Multibot Bowl v0.6</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1421;--panel:#15243a;--panel2:#1d304a;--line:#33475d;--ink:#f2f7ff;--mute:#a6bad0;--lime:#c4f26b;--orange:#f7b16c;--danger:#ff8390}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% 0,#19334a,transparent 55%),var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -49,7 +49,7 @@ footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
 </head>
 <body>
 <div class="app">
-<header class="header"><div class="brand"><div class="logo">⚔</div><div><h1>SKETCH BATTLE</h1><small>by MrDhameri · Turbo Bowl Arena</small></div></div><span class="chip">MULTIBOT v0.5</span></header>
+<header class="header"><div class="brand"><div class="logo">⚔</div><div><h1>SKETCH BATTLE</h1><small>by MrDhameri · Turbo Bowl Arena</small></div></div><span class="chip">MULTIBOT v0.6</span></header>
 <nav class="nav" aria-label="Game sections">
 <button class="active" data-view="workshop">🔧 Workshop</button><button data-view="garage">🤖 My Battlebots</button><button data-view="arena">⚔ Test Arena</button>
 </nav>
@@ -64,7 +64,7 @@ footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
     <div class="toolset" id="tools">
       <button class="btn on" data-tool="freehand">✏ Freehand</button><button class="btn" data-tool="points">⬡ Plot points</button>
       <button class="btn" data-tool="edit">✥ Edit outline</button><button class="btn" data-tool="wheels">◉ Move wheels</button>
-      <button class="btn" data-tool="weapon">⚒ Move weapon</button>
+      <button class="btn" data-tool="weapon">⚒ Move weapons</button>
     </div>
     <label class="upload">📷 Scan drawing / choose photo<input id="photo" type="file" accept="image/*" capture="environment"></label>
     <div class="grid2" style="margin-top:8px"><button id="closeShape" class="btn">Close points</button><button id="undo" class="btn">Undo point</button>
@@ -72,11 +72,18 @@ footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
     <p>Freehand: draw a closed shape in one stroke. Points: tap to add corners. Edit: drag corners. Photo tracing can preserve inward corners and unusual silhouettes. Correct missed corners manually.</p>
   </section>
   <section class="section"><div class="section-title">03 / Equipment</div>
-    <label>Weapon</label><div class="grid3" id="weapons">
+    <div class="row" style="margin-bottom:8px" aria-label="Weapon slots">
+      <button class="btn grow on" id="weaponSlot1" aria-pressed="true">Weapon 1</button>
+      <button class="btn grow hide" id="weaponSlot2" aria-pressed="false">Weapon 2</button>
+      <button class="btn" id="addWeapon">+ Add weapon</button>
+    </div>
+    <div class="grid3" id="weapons">
       <button class="btn on" data-weapon="drill">🔩 Drill</button><button class="btn" data-weapon="hammer">🔨 Hammer</button><button class="btn" data-weapon="slasher">⚙ Slasher</button>
     </div>
     <label for="weaponAngle">Weapon facing <span id="angleLabel">-90°</span></label><input id="weaponAngle" class="range" type="range" min="-180" max="180" step="1" value="-90">
-    <p>Choose <b>Move wheels</b> to drag the four identical wheels. Choose <b>Move weapon</b> to drag its mount. Green = valid attachment; red = invalid.</p>
+    <label for="weaponSize">Weapon size <span id="sizeLabel">100%</span></label><input id="weaponSize" class="range" type="range" min="50" max="200" step="5" value="100">
+    <button id="removeWeapon" class="btn warn full hide">Remove selected weapon</button>
+    <p>Move either weapon by dragging its mount. Size changes attack reach. Green = valid mount; red = invalid.</p>
   </section>
   <section class="section"><div class="section-title">04 / Calculated design properties</div>
     <div class="stats"><div class="stat"><b id="mass">—</b><span>Relative mass</span></div><div class="stat"><b id="wheelbase">—</b><span>Wheelbase</span></div><div class="stat"><b id="stability">—</b><span>Support width</span></div><div class="stat"><b id="validity">—</b><span>Mounting</span></div></div>
@@ -162,10 +169,10 @@ footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
     <div id="garageCanvas" class="garage-list hide"></div>
     <div class="canvas-tag" id="canvasTag">DRAG TO DRAW · THEN PLACE EQUIPMENT</div>
   </div>
-  <div class="stage-foot"><div id="notice" role="status">Ready. Draw a shape, or adjust the example robot.</div><div class="score" id="stageScore"><span>4 wheels</span><span>1 weapon</span></div></div>
+  <div class="stage-foot"><div id="notice" role="status">Ready. Draw a shape, or adjust the example robot.</div><div class="score" id="stageScore"><span>4 wheels</span><span>1 / 2 weapons</span></div></div>
 </main>
 </div>
-<footer>Sketch Battle v0.5 · Up to 30 simultaneous bowl fighters · Phone host · 1v1 tournament preserved</footer>
+<footer>Sketch Battle v0.6 · Up to 30 simultaneous bowl fighters · Phone host · 1v1 tournament preserved</footer>
 </div>
 <script src="./multibot-layout.js"></script>
 <script src="./trace.js"></script>
@@ -179,16 +186,20 @@ const canvas=$("editor"),ctx=canvas.getContext("2d"),arena=$("arenaCanvas"),ac=a
 const colors=["#7fb4c9","#f0a85b","#b6d76b","#da829c","#c9a2e6","#dee4ef"];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const defaultBot=()=>({id:"bot-"+Date.now()+"-"+Math.floor(Math.random()*10000),name:"",color:colors[0],outline:[{x:292,y:170},{x:510,y:170},{x:545,y:245},{x:515,y:355},{x:285,y:355},{x:255,y:245}],wheels:[{x:276,y:194},{x:524,y:194},{x:278,y:333},{x:523,y:333}],weapon:{type:"drill",x:400,y:164,angle:-90},reference:""});
-let draft=defaultBot(),roster=[],view="workshop",tool="freehand",drag=null,stroke=[],referenceImage=null,pointHistory=[],duel=null,last=0,raf=0;
+const defaultBot=()=>({id:"bot-"+Date.now()+"-"+Math.floor(Math.random()*10000),name:"",color:colors[0],outline:[{x:292,y:170},{x:510,y:170},{x:545,y:245},{x:515,y:355},{x:285,y:355},{x:255,y:245}],wheels:[{x:276,y:194},{x:524,y:194},{x:278,y:333},{x:523,y:333}],weapons:[{type:"drill",x:400,y:164,angle:-90,size:1}],reference:""});
+let draft=defaultBot(),activeWeapon=0,roster=[],view="workshop",tool="freehand",drag=null,stroke=[],referenceImage=null,pointHistory=[],duel=null,last=0,raf=0;
 function safeRead(k,fallback){try{return JSON.parse(localStorage.getItem(k))||fallback}catch{return fallback}}
 function point(p){return {x:clamp(Number(p.x)||0,20,W-20),y:clamp(Number(p.y)||0,20,H-20)}}
 function cleanBot(o){if(!o||!Array.isArray(o.outline)||!Array.isArray(o.wheels))return null;
 const outline=o.outline.slice(0,140).filter(p=>p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(point);
 const wheels=o.wheels.slice(0,4).filter(p=>p&&Number.isFinite(+p.x)&&Number.isFinite(+p.y)).map(point);
 if(outline.length<3||wheels.length!==4)return null;
-const type=["drill","hammer","slasher"].includes(o.weapon&&o.weapon.type)?o.weapon.type:"drill";
-return {id:String(o.id||"bot-"+Date.now()).slice(0,80),name:String(o.name||"Unnamed Bot").slice(0,40),color:colors.includes(o.color)?o.color:colors[0],outline,wheels,weapon:{type,x:clamp(Number(o.weapon&&o.weapon.x)||400,20,780),y:clamp(Number(o.weapon&&o.weapon.y)||150,20,480),angle:clamp(Number(o.weapon&&o.weapon.angle)||-90,-180,180)},reference:typeof o.reference==="string"&&o.reference.length<800000?o.reference:""}}
+const number=(v,fallback)=>v!==null&&v!==undefined&&Number.isFinite(Number(v))?Number(v):fallback;
+const source=Array.isArray(o.weapons)&&o.weapons.length?o.weapons.slice(0,2):[o.weapon];
+const weapons=source.map(w=>({type:["drill","hammer","slasher"].includes(w?.type)?w.type:"drill",
+ x:clamp(number(w?.x,400),20,780),y:clamp(number(w?.y,164),20,480),
+ angle:clamp(number(w?.angle,-90),-180,180),size:clamp(Math.round(number(w?.size,1)*20)/20,.5,2)}));
+return {id:String(o.id||"bot-"+Date.now()).slice(0,80),name:String(o.name||"Unnamed Bot").slice(0,40),color:colors.includes(o.color)?o.color:colors[0],outline,wheels,weapons,reference:typeof o.reference==="string"&&o.reference.length<800000?o.reference:""}}
 function persistent(){try{localStorage.setItem(KEY,JSON.stringify(draft));localStorage.setItem(ROSTER,JSON.stringify(roster.map(b=>({...b,reference:""}))))}catch{message("Storage full. Export your roster and use a smaller photo.","error")}}
 function area(poly){let a=0;for(let i=0;i<poly.length;i++){const q=poly[(i+1)%poly.length],p=poly[i];a+=p.x*q.y-q.x*p.y}return Math.abs(a)*.5}
 function center(poly){const a=poly.reduce((s,p)=>({x:s.x+p.x,y:s.y+p.y}),{x:0,y:0});return{x:a.x/poly.length,y:a.y/poly.length}}
@@ -199,19 +210,43 @@ function wheelOK(i){const p=draft.wheels[i];if(!p||draft.outline.length<3)return
 if(edgeDistance(p,draft.outline)>51)return false;
 for(let j=0;j<4;j++)if(i!==j&&dist(p,draft.wheels[j])<39)return false;
 return true}
-function weaponOK(){const p=draft.weapon;if(draft.outline.length<3||edgeDistance(p,draft.outline)>55)return false;
-return draft.wheels.every(w=>dist(p,w)>36)}
+function weaponOK(i){const p=draft.weapons[i];if(!p||draft.outline.length<3||edgeDistance(p,draft.outline)>55)return false;
+return draft.wheels.every(w=>dist(p,w)>21+15*p.size)&&draft.weapons.every((w,j)=>i===j||dist(p,w)>=15*(p.size+w.size))}
+function allWeaponsOK(){return draft.weapons.length>=1&&draft.weapons.length<=2&&draft.weapons.every((w,i)=>weaponOK(i))}
+function selectedWeapon(){activeWeapon=clamp(activeWeapon,0,draft.weapons.length-1);return draft.weapons[activeWeapon]}
+function syncWeaponControls(){
+ const w=selectedWeapon(),two=draft.weapons.length===2;
+ for(let i=0;i<2;i++){const b=$("weaponSlot"+(i+1));b.classList.toggle("on",i===activeWeapon);b.setAttribute("aria-pressed",String(i===activeWeapon))}
+ $("weaponSlot2").classList.toggle("hide",!two);$("addWeapon").classList.toggle("hide",two);
+ $("removeWeapon").classList.toggle("hide",!two);
+ document.querySelectorAll("[data-weapon]").forEach(b=>b.classList.toggle("on",b.dataset.weapon===w.type));
+ $("weaponAngle").value=w.angle;$("weaponSize").value=Math.round(w.size*100);
+ $("angleLabel").textContent=w.angle+"°";$("sizeLabel").textContent=Math.round(w.size*100)+"%";
+}
+function placeWeapon(i){
+ const w=draft.weapons[i];if(!polygonOK()||!w)return;
+ const b=bounds(draft.outline),mid=center(draft.outline),target={x:mid.x,y:i===0?b.y0:b.y1};
+ // Sample edges as well as vertices, so even a simple rectangular outline has useful mounts.
+ const candidates=draft.outline.flatMap((p,j)=>{
+  const q=draft.outline[(j+1)%draft.outline.length],n=Math.max(1,Math.ceil(dist(p,q)/12));
+  return Array.from({length:n},(_,k)=>point({x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n}))
+ }).sort((a,b)=>dist(a,target)-dist(b,target));
+ const pick=candidates.find(p=>draft.wheels.every(q=>dist(p,q)>21+15*w.size)&&draft.weapons.every((q,j)=>i===j||dist(p,q)>=15*(w.size+q.size)));
+ Object.assign(w,pick||point(target));w.angle=i===0?-90:90;
+}
 function polygonOK(){return draft.outline.length>=3&&area(draft.outline)>1800}
 function message(t,kind){$("notice").textContent=t;$("notice").className=kind||""}
 function bounds(poly){return{x0:Math.min(...poly.map(p=>p.x)),x1:Math.max(...poly.map(p=>p.x)),y0:Math.min(...poly.map(p=>p.y)),y1:Math.max(...poly.map(p=>p.y))}}
-function updateStats(){const v=polygonOK(),b=v?bounds(draft.outline):{x0:0,x1:0,y0:0,y1:0};const valid=v&&draft.wheels.every((w,i)=>wheelOK(i))&&weaponOK();
+function updateStats(){const v=polygonOK(),b=v?bounds(draft.outline):{x0:0,x1:0,y0:0,y1:0};const valid=v&&draft.wheels.every((w,i)=>wheelOK(i))&&allWeaponsOK();
 $("mass").textContent=v?(area(draft.outline)/12500).toFixed(1)+" u":"—";
 const top=draft.wheels.slice(0,2),bottom=draft.wheels.slice(2),dy=Math.abs((bottom[0].y+bottom[1].y-top[0].y-top[1].y)/2);
 $("wheelbase").textContent=Math.round(dy)+" px";
 $("stability").textContent=Math.round((Math.abs(draft.wheels[0].x-draft.wheels[1].x)+Math.abs(draft.wheels[2].x-draft.wheels[3].x))/2)+" px";
 $("validity").textContent=valid?"Valid":"Check";
 $("validity").style.color=valid?"var(--lime)":"var(--danger)";
-$("angleLabel").textContent=draft.weapon.angle+"°";
+$("angleLabel").textContent=selectedWeapon().angle+"°";
+$("sizeLabel").textContent=Math.round(selectedWeapon().size*100)+"%";
+if(view==="workshop")$("stageScore").innerHTML="<span>4 wheels</span><span>"+draft.weapons.length+" / 2 weapons</span>";
 return valid}
 function paintBackground(c){c.fillStyle="#101d2d";c.fillRect(0,0,W,H);c.strokeStyle="#26394b";c.lineWidth=1;for(let x=0;x<W;x+=25){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke()}for(let y=0;y<H;y+=25){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke()}
 c.fillStyle="#405a70";c.font="12px system-ui";c.fillText("TOP / FORWARD",W/2-50,28)}
@@ -273,14 +308,20 @@ if(referenceImage){ctx.save();ctx.globalAlpha=.32;ctx.drawImage(referenceImage,6
 if(draft.outline.length>=2)shape(ctx,draft,true);
 if(stroke.length>1){ctx.lineWidth=4;ctx.strokeStyle="#c4f26b";ctx.beginPath();ctx.moveTo(stroke[0].x,stroke[0].y);stroke.slice(1).forEach(p=>ctx.lineTo(p.x,p.y));ctx.stroke()}
 drawWheels(ctx,draft);
-drawWeapon(ctx,draft.weapon,draft.weapon.type,draft.weapon.angle);
+draft.weapons.forEach((w,i)=>{
+ drawWeapon(ctx,w,w.type,w.angle,w.size);
+ // Highlight the selected mount and show each weapon's mounting validity.
+ ctx.save();ctx.strokeStyle=weaponOK(i)?"#c4f26b":"#ff8390";ctx.lineWidth=i===activeWeapon?3:1.5;
+ ctx.beginPath();ctx.arc(w.x,w.y,Math.max(19,20*w.size),0,Math.PI*2);ctx.stroke();
+ ctx.font="bold 12px system-ui";ctx.fillStyle=ctx.strokeStyle;ctx.fillText(String(i+1),w.x+Math.max(19,20*w.size)+3,w.y+4);ctx.restore();
+});
 const valid=updateStats();
 ctx.fillStyle=valid?"#c4f26b":"#ff9897";ctx.font="bold 13px system-ui";ctx.fillText(valid?"✓ ALL MOUNTS VALID":"⚠ CHECK MOUNTING",18,H-18)}
 function photoLoaded(){referenceImage=null;if(!draft.reference){render();return}const image=new Image();image.onload=()=>{referenceImage=image;render()};image.src=draft.reference}
-function sync(){document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===tool));document.querySelectorAll("[data-weapon]").forEach(b=>b.classList.toggle("on",b.dataset.weapon===draft.weapon.type));
-$("botName").value=draft.name;$("weaponAngle").value=draft.weapon.angle;
+function sync(){document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===tool));syncWeaponControls();
+$("botName").value=draft.name;
 $("colors").innerHTML="";colors.forEach(color=>{const b=document.createElement("button");b.className="swatch"+(color===draft.color?" on":"");b.style.setProperty("--c",color);b.title="Chassis colour "+color;b.setAttribute("aria-label",b.title);b.onclick=()=>{draft.color=color;persistent();sync();render()};$("colors").append(b)});photoLoaded();updateStats();render()}
-function chooseTool(s){tool=s;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===s));$("canvasTag").textContent=({freehand:"DRAW A CLOSED SHAPE",points:"TAP CORNERS · THEN CLOSE",edit:"DRAG OUTLINE VERTICES",wheels:"DRAG EACH WHEEL",weapon:"DRAG WEAPON MOUNT"})[s];render()}
+function chooseTool(s){tool=s;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===s));$("canvasTag").textContent=({freehand:"DRAW A CLOSED SHAPE",points:"TAP CORNERS · THEN CLOSE",edit:"DRAG OUTLINE VERTICES",wheels:"DRAG EACH WHEEL",weapon:"DRAG EITHER WEAPON MOUNT"})[s];render()}
 function setView(s){if(s!=="arena"&&view==="arena"&&duel){duel.running=false;duel=null;$("selectA").disabled=false;$("selectB").disabled=false;$("startDuel").disabled=false;renderExtraArenaBots()}view=s;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===s));["workshop","garage","arena"].forEach(k=>$(k+"Panel").classList.toggle("hide",k!==s));
 canvas.classList.toggle("hide",s!=="workshop");arena.classList.toggle("hide",s!=="arena");$("garageCanvas").classList.toggle("hide",s!=="garage");$("canvasTag").classList.toggle("hide",s!=="workshop");
 $("stageTitle").textContent=s==="workshop"?"Battlebot Workshop":s==="garage"?"Registered Battlebots":"Bowl Collision Arena";
@@ -296,15 +337,19 @@ if(tool==="freehand"){stroke=[p];drag={kind:"draw"}}
 else if(tool==="points"){if(draft.outline.length>0&&dist(p,draft.outline[0])<20&&draft.outline.length>2){chooseTool("edit");message("Outline closed. Edit corners or add equipment.","ok");return}pointHistory.push(draft.outline.slice());draft.outline.push(p);drag=null;persistent();render()}
 else if(tool==="edit"){const i=nearest(p,draft.outline,22);if(i>=0){pointHistory.push(draft.outline.map(a=>({...a})));drag={kind:"vertex",i}}}
 else if(tool==="wheels"){const i=nearest(p,draft.wheels,42);if(i>=0)drag={kind:"wheel",i}}
-else if(tool==="weapon"){if(dist(p,draft.weapon)<76)drag={kind:"weapon"}}
+else if(tool==="weapon"){
+ const mounts=draft.weapons.map((w,i)=>({i,d:dist(p,w)})).filter(({i,d})=>d<Math.max(28,24*draft.weapons[i].size)).sort((a,b)=>a.d-b.d);
+ const i=mounts.length?mounts[0].i:nearest(p,draft.weapons,76);
+ if(i>=0){activeWeapon=i;syncWeaponControls();drag={kind:"weapon",i};render()}
+}
 });
 canvas.addEventListener("pointermove",ev=>{if(!drag)return;ev.preventDefault();const p=canvasPoint(ev);
 if(drag.kind==="draw"){if(dist(p,stroke[stroke.length-1])>3)stroke.push(p)}
 if(drag.kind==="vertex")draft.outline[drag.i]=p;
 if(drag.kind==="wheel")draft.wheels[drag.i]=p;
-if(drag.kind==="weapon"){draft.weapon.x=p.x;draft.weapon.y=p.y}
+if(drag.kind==="weapon"){draft.weapons[drag.i].x=p.x;draft.weapons[drag.i].y=p.y}
 render()});
-function pointerEnd(){if(!drag)return;if(drag.kind==="draw"){let poly=simplify(stroke,7);if(poly.length>=3&&area(poly)>1800){pointHistory.push(draft.outline.slice());draft.outline=poly;message("Chassis drawn. Move wheels and weapon into valid positions.","ok")}else message("Draw a larger closed body outline.","error");stroke=[]}
+function pointerEnd(){if(!drag)return;if(drag.kind==="draw"){let poly=simplify(stroke,7);if(poly.length>=3&&area(poly)>1800){pointHistory.push(draft.outline.slice());draft.outline=poly;message("Chassis drawn. Move wheels and weapons into valid positions.","ok")}else message("Draw a larger closed body outline.","error");stroke=[]}
 drag=null;persistent();render()}
 canvas.addEventListener("pointerup",pointerEnd);canvas.addEventListener("pointercancel",pointerEnd);
 function hull(points){points.sort((a,b)=>a.x-b.x||a.y-b.y);const cross=(o,a,b)=>(a.x-o.x)*(b.y-o.y)-(a.y-o.y)*(b.x-o.x);const lo=[],up=[];for(const p of points){while(lo.length>=2&&cross(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(let i=points.length-1;i>=0;i--){const p=points[i];while(up.length>=2&&cross(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}up.pop();lo.pop();return lo.concat(up)}
@@ -316,31 +361,41 @@ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onloa
 $("closeShape").onclick=()=>{if(draft.outline.length>=3){chooseTool("edit");message("Shape closed. Drag corners to correct it.","ok")}else message("Add at least three outline points.","error")};
 $("undo").onclick=()=>{if(pointHistory.length){draft.outline=pointHistory.pop();persistent();render()}else if(draft.outline.length){draft.outline.pop();persistent();render()}};
 $("newShape").onclick=()=>{pointHistory.push(draft.outline.slice());draft.outline=[];chooseTool("freehand");persistent();render();message("Draw a new chassis in the editor.")};
-$("resetDemo").onclick=()=>{const d=defaultBot();draft.outline=d.outline;draft.wheels=d.wheels;draft.weapon.x=d.weapon.x;draft.weapon.y=d.weapon.y;draft.reference="";photoLoaded();persistent();render();message("Example chassis restored.","ok")};
+$("resetDemo").onclick=()=>{const d=defaultBot();draft.outline=d.outline;draft.wheels=d.wheels;draft.weapons.forEach((w,i)=>{w.x=d.weapons[0].x;w.y=i===0?d.weapons[0].y:355});draft.weapons.forEach((w,i)=>placeWeapon(i));syncWeaponControls();draft.reference="";photoLoaded();persistent();render();message("Example chassis restored.","ok")};
 document.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>chooseTool(b.dataset.tool));
-document.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{draft.weapon.type=b.dataset.weapon;persistent();sync()});
-$("weaponAngle").oninput=ev=>{draft.weapon.angle=+ev.target.value;updateStats();render()};$("weaponAngle").onchange=persistent;
+for(let i=0;i<2;i++)$("weaponSlot"+(i+1)).onclick=()=>{if(!draft.weapons[i])return;activeWeapon=i;syncWeaponControls();chooseTool("weapon")};
+$("addWeapon").onclick=()=>{
+ if(draft.weapons.length>=2)return;
+ draft.weapons.push({type:"hammer",x:400,y:355,angle:90,size:1});activeWeapon=1;placeWeapon(1);syncWeaponControls();chooseTool("weapon");persistent();
+};
+$("removeWeapon").onclick=()=>{
+ if(draft.weapons.length<2)return;
+ draft.weapons.splice(activeWeapon,1);activeWeapon=0;syncWeaponControls();persistent();render();
+};
+document.querySelectorAll("[data-weapon]").forEach(b=>b.onclick=()=>{selectedWeapon().type=b.dataset.weapon;persistent();syncWeaponControls();render()});
+$("weaponAngle").oninput=ev=>{selectedWeapon().angle=+ev.target.value;render();persistent()};
+$("weaponSize").oninput=ev=>{selectedWeapon().size=+ev.target.value/100;render();persistent()};
 $("botName").oninput=ev=>{draft.name=ev.target.value;persistent()};
 $("save").onclick=()=>{if(!polygonOK()){message("Draw a larger, closed chassis first.","error");return}
 if(!draft.wheels.every((w,i)=>wheelOK(i))){message("Reposition all four wheels near the chassis edge without overlaps.","error");return}
-if(!weaponOK()){message("Weapon must connect to the chassis and clear the wheels.","error");return}
+if(!allWeaponsOK()){message("Each weapon mount must connect to the chassis and clear wheels and the other mount.","error");return}
 if(!draft.name.trim()){message("Enter a battlebot name before saving.","error");$("botName").focus();return}
 const sanitized=cleanBot(draft);if(sanitized.reference&&window.SketchBattlePhotoStorage){window.SketchBattlePhotoStorage.put(sanitized.id,sanitized.reference).catch(()=>message("Robot saved, but the original photo could not be backed up.","error"))}sanitized.reference="";const ix=roster.findIndex(b=>b.id===sanitized.id);if(ix>=0)roster[ix]=sanitized;else roster.push(sanitized);
 persistent();message("Battlebot saved to My Battlebots.","ok")};
 $("exportPNG").onclick=()=>{const a=document.createElement("a");a.download="sketch-battle-design.png";a.href=canvas.toDataURL("image/png");a.click()};
-$("newBot").onclick=()=>{draft=defaultBot();chooseTool("freehand");sync();persistent();setView("workshop")};
+$("newBot").onclick=()=>{draft=defaultBot();activeWeapon=0;chooseTool("freehand");sync();persistent();setView("workshop")};
 function renderGarage(){const box=$("garageCanvas");box.innerHTML="";$("garageCount").textContent=roster.length+" registered battlebot"+(roster.length===1?"":"s");
 if(!roster.length){const p=document.createElement("p");p.textContent="No saved battlebots yet. Design one in the Workshop.";box.append(p);return}
-roster.forEach(bot=>{const card=document.createElement("div");card.className="bot-card";const icon=document.createElement("div");icon.className="bot-icon";icon.textContent=bot.weapon.type==="drill"?"🔩":bot.weapon.type==="hammer"?"🔨":"⚙️";icon.style.borderBottom="3px solid "+bot.color;
-const name=document.createElement("b");name.textContent=bot.name;const meta=document.createElement("small");meta.textContent=bot.weapon.type+" · 4 wheels · "+(area(bot.outline)/12500).toFixed(1)+" relative mass";
-const actions=document.createElement("div");actions.className="row";const edit=document.createElement("button");edit.className="btn";edit.textContent="Edit";edit.onclick=()=>{draft=JSON.parse(JSON.stringify(bot));sync();persistent();setView("workshop");if(window.SketchBattlePhotoStorage){const id=bot.id;window.SketchBattlePhotoStorage.get(id).then(ref=>{if(ref&&draft.id===id){draft.reference=ref;photoLoaded()}}).catch(()=>{})}};
+roster.forEach(bot=>{const card=document.createElement("div");card.className="bot-card";const icon=document.createElement("div");icon.className="bot-icon";icon.textContent=bot.weapons.map(w=>w.type==="drill"?"🔩":w.type==="hammer"?"🔨":"⚙️").join(" ");icon.style.borderBottom="3px solid "+bot.color;
+const name=document.createElement("b");name.textContent=bot.name;const meta=document.createElement("small");meta.textContent=bot.weapons.map(w=>w.type+" "+Math.round(w.size*100)+"%").join(" + ")+" · 4 wheels · "+(area(bot.outline)/12500).toFixed(1)+" relative mass";
+const actions=document.createElement("div");actions.className="row";const edit=document.createElement("button");edit.className="btn";edit.textContent="Edit";edit.onclick=()=>{draft=JSON.parse(JSON.stringify(bot));activeWeapon=0;sync();persistent();setView("workshop");if(window.SketchBattlePhotoStorage){const id=bot.id;window.SketchBattlePhotoStorage.get(id).then(ref=>{if(ref&&draft.id===id){draft.reference=ref;photoLoaded()}}).catch(()=>{})}};
 const del=document.createElement("button");del.className="btn warn";del.textContent="Delete";del.onclick=()=>{if(!confirm("Delete "+bot.name+"?"))return;roster=roster.filter(x=>x.id!==bot.id);if(window.SketchBattlePhotoStorage)window.SketchBattlePhotoStorage.remove(bot.id).catch(()=>{});persistent();renderGarage()};
 actions.append(edit,del);card.append(icon,name,meta,actions);box.append(card)})}
 function download(name,body,mime){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([body],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
-$("exportJSON").onclick=()=>download("sketch-battle-battlebots.json",JSON.stringify({version:1,battlebots:roster},null,2),"application/json");
+$("exportJSON").onclick=()=>download("sketch-battle-battlebots.json",JSON.stringify({version:2,battlebots:roster},null,2),"application/json");
 $("importJSON").onchange=async ev=>{const f=ev.target.files&&ev.target.files[0];if(!f)return;try{if(f.size>4e6)throw Error("File exceeds 4 MB");const data=JSON.parse(await f.text());const list=Array.isArray(data)?data:data.battlebots;if(!Array.isArray(list))throw Error("Missing battlebots list");
 let count=0;list.slice(0,200).forEach(item=>{const bot=cleanBot(item);if(bot){bot.id="bot-import-"+Date.now()+"-"+count;roster.push(bot);count++}});persistent();renderGarage();message("Imported "+count+" battlebots.","ok")}catch(e){message("Import failed: "+e.message,"error")}ev.target.value=""};
-function seedBot(n){const b=defaultBot();b.id="demo"+n;b.name=n===1?"Example Alpha":"Example Bravo";b.color=n===1?colors[0]:colors[1];b.weapon.type=n===1?"slasher":"hammer";return b}
+function seedBot(n){const b=defaultBot();b.id="demo"+n;b.name=n===1?"Example Alpha":"Example Bravo";b.color=n===1?colors[0]:colors[1];b.weapons[0].type=n===1?"slasher":"hammer";return b}
 const extraArenaBots=[];
 function arenaOptions(){return [...roster.map(b=>({id:b.id,name:b.name})),{id:"demo1",name:"Example Alpha"},{id:"demo2",name:"Example Bravo"}]}
 function selectedIds(){return [$("selectA").value,$("selectB").value,...extraArenaBots.map(e=>e.id)]}
@@ -523,8 +578,7 @@ function fighter(bot,x,rot,side,angle,power){
  const width=(Math.abs(bot.wheels[0].x-bot.wheels[1].x)+Math.abs(bot.wheels[2].x-bot.wheels[3].x))/2;
  return {bot,x,y:250,rot,angle,power,mass,mid,b,scale:.4,number:0,eliminated:false,radius:clamp(Math.max(b.x1-b.x0,b.y1-b.y0)*.17,25,58),
  speed:clamp(330/Math.sqrt(mass/2),155,365),turn:clamp(2.9-wb/190,1.2,3),width,body:100,
- wheels:[100,100,100,100],weapon:100,cd:0,vx:0,vy:0,air:0,prevRamp:-1,dents:[],damage:0,score:0,stun:0,side,
- weaponSpin:0,weaponSwing:0,hammerTime:0,hammerFired:false,hammerActive:false,contactGlow:0};
+ wheels:[100,100,100,100],weaponStates:bot.weapons.map(()=>({health:100,cd:0,spin:0,swing:0,hammerTime:0,hammerFired:false,hammerActive:false,contactGlow:0})),vx:0,vy:0,air:0,prevRamp:-1,dents:[],damage:0,score:0,stun:0,side};
 }
 function launchFighter(f){const speed=(f.power/100)*350;const a=f.angle*Math.PI/180;
  f.vx=Math.cos(a)*speed;f.vy=Math.sin(a)*speed;f.rot=a+Math.PI/2}
@@ -533,17 +587,22 @@ function worldWheel(f,i){const w=f.bot.wheels[i],dx=(w.x-f.mid.x)*f.scale,dy=(w.
 function debris(type,p,velocity){if(!duel)return;duel.debris.push({type,x:p.x,y:p.y,vx:velocity.x,vy:velocity.y,t:7})}
 function hitDamage(target,source,amount,contact,label){
  if(amount<=0||target.eliminated)return;
- const before=target.wheels.slice(),wp=target.weapon;
+ const before=target.wheels.slice();
  target.body=Math.max(0,target.body-amount*.65);
  let nearest=0,dd=Infinity;
  for(let i=0;i<4;i++){const d=dist(worldWheel(target,i),contact);if(d<dd){dd=d;nearest=i}}
  if(dd<target.radius*.90)target.wheels[nearest]=Math.max(0,target.wheels[nearest]-amount*1.55);
- if(dd>=target.radius*.90||amount>9)target.weapon=Math.max(0,target.weapon-amount*.5);
+ if(dd>=target.radius*.90||amount>9){
+  // Damage the closest surviving weapon, rather than duplicating damage across both slots.
+  let closest=-1,wd=Infinity;
+  target.weaponStates.forEach((state,i)=>{if(state.health>0){const d=dist(mountPoint(target,target.bot.weapons[i]),contact);if(d<wd){wd=d;closest=i}}});
+  if(closest>=0){const state=target.weaponStates[closest];state.health=Math.max(0,state.health-amount*.5);
+   if(state.health===0){const p=mountPoint(target,target.bot.weapons[closest]);debris("weapon",p,{x:target.vx*.7+20,y:target.vy*.7-15})}}
+ }
  target.damage+=amount;if(source)source.score+=amount;
  if(label&&duel)duel.hits[label]=(duel.hits[label]||0)+amount;
  for(let i=0;i<4;i++)if(before[i]>0&&target.wheels[i]===0){
  const p=worldWheel(target,i);debris("wheel",p,{x:target.vx*.65+(p.x-target.x),y:target.vy*.65+(p.y-target.y)})}
- if(wp>0&&target.weapon===0)debris("weapon",{x:target.x,y:target.y},{x:target.vx*.7+20,y:target.vy*.7-15});
  const dx=contact.x-target.x,dy=contact.y-target.y;
  const lx=dx*Math.cos(-target.rot)-dy*Math.sin(-target.rot),ly=dx*Math.sin(-target.rot)+dy*Math.cos(-target.rot);
  target.dents.push({x:lx/target.scale,y:ly/target.scale});if(target.dents.length>14)target.dents.shift();
@@ -613,12 +672,12 @@ function hitRamp(f,o,i,dt){
  return true;
 }
 // Weapon mount and rotation are transformed from the pupil's chassis outline.
-function weaponFacing(f){
- const a=f.rot+(f.bot.weapon.angle+90)*Math.PI/180;
+function weaponFacing(f,w){
+ const a=f.rot+(w.angle+90)*Math.PI/180;
  return{x:Math.sin(a),y:-Math.cos(a)};
 }
-function mountPoint(f){
- const p=f.bot.weapon,dx=(p.x-f.mid.x)*f.scale,dy=(p.y-f.mid.y)*f.scale;
+function mountPoint(f,p){
+ const dx=(p.x-f.mid.x)*f.scale,dy=(p.y-f.mid.y)*f.scale;
  return{x:f.x+dx*Math.cos(f.rot)-dy*Math.sin(f.rot),y:f.y+dx*Math.sin(f.rot)+dy*Math.cos(f.rot)};
 }
 function sparkAt(p,amount=1){if(!duel||!duel.sparks)return;
@@ -628,53 +687,81 @@ function sparkAt(p,amount=1){if(!duel||!duel.sparks)return;
  }
  if(duel.sparks.length>130)duel.sparks.splice(0,duel.sparks.length-130);
 }
-function updateWeaponAnimation(f,enemy,dt){
- const w=f.bot.weapon.type,active=f.weapon>0,forward=weaponFacing(f),mount=mountPoint(f);
- const dx=enemy.x-mount.x,dy=enemy.y-mount.y,d=Math.hypot(dx,dy)||1;
- const facing=(forward.x*dx+forward.y*dy)/d;
- const relativeScale=f.scale/.4,contactDistance=f.radius*.48+enemy.radius*.55+30*relativeScale;
- const close=d<contactDistance;
- f.contactGlow=Math.max(0,f.contactGlow-dt*5);
- if(w==="drill"){
-  f.weaponSpin+=dt*(active?16*clamp(f.weapon/100,.4,1):0);
-  // Drills work only when close and facing the opponent; repeated contact makes slow chip damage.
-  if(active&&close&&facing>.55&&f.air<.15&&enemy.air<.15){
-   const damage=2.6*dt;
-   hitDamage(enemy,f,damage,{x:mount.x+forward.x*30*relativeScale,y:mount.y+forward.y*30*relativeScale},"weapon");
-   f.contactGlow=.85;
-   if(Math.random()<dt*12)sparkAt({x:mount.x+forward.x*22*relativeScale,y:mount.y+forward.y*22*relativeScale},1);
-  }
- }else if(w==="slasher"){
-  f.weaponSpin+=dt*(active?12*clamp(f.weapon/100,.4,1):0);
-  // Spinning slashers can chip exposed parts during a close pass.
-  if(active&&close&&facing>.34&&f.cd<=0&&f.air<.16&&enemy.air<.16){
-   hitDamage(enemy,f,1.7,{x:mount.x+forward.x*28*relativeScale,y:mount.y+forward.y*28*relativeScale},"weapon");
-   f.cd=.72;f.contactGlow=.85;sparkAt({x:mount.x+forward.x*30*relativeScale,y:mount.y+forward.y*30*relativeScale},2);
-  }
- }else if(w==="hammer"){
-  if(!active){f.hammerActive=false;f.weaponSwing=0;return}
-  if(!f.hammerActive&&f.cd<=0&&close&&facing>.43){f.hammerActive=true;f.hammerTime=0;f.hammerFired=false}
-  if(f.hammerActive){
-   f.hammerTime+=dt;
-   const t=f.hammerTime;
-   if(t<.34)f.weaponSwing=-(t/.34)*1.17;
-   else if(t<.52)f.weaponSwing=-1.17+((t-.34)/.18)*1.65;
-   else if(t<1.02)f.weaponSwing=.48*(1-(t-.52)/.50);
-   else{f.weaponSwing=0;f.hammerActive=false;f.cd=1.25}
-   if(t>=.47&&!f.hammerFired){
-    f.hammerFired=true;
-    // Strike can miss if target moved out of reach during wind-up.
-    const ndx=enemy.x-mount.x,ndy=enemy.y-mount.y,nd=Math.hypot(ndx,ndy)||1;
-    const aim=(forward.x*ndx+forward.y*ndy)/nd;
-    if(nd<contactDistance+14*relativeScale&&aim>.37){
-     const impact={x:mount.x+forward.x*34*relativeScale,y:mount.y+forward.y*34*relativeScale};
-     hitDamage(enemy,f,4.5,impact,"weapon");
+// Hit tests share the dimensions of the rendered weapon, in scaled editor coordinates.
+// The target keeps the bowl engine's approximate circular chassis hitbox.
+function weaponContact(f,w,enemy,swing=0){
+ const scale=f.scale*w.size,mount=mountPoint(f,w),forward=weaponFacing(f,w);
+ const dx=enemy.x-mount.x,dy=enemy.y-mount.y,r=enemy.radius*.85;
+ if(Math.hypot(dx,dy)>85*scale+r)return null;
+ // Local x is sideways and y is distance forward from the mount.
+ let x=(dx*-forward.y+dy*forward.x)/scale,y=(dx*forward.x+dy*forward.y)/scale;
+ let hx,hy,d;
+ if(w.type==="drill"){
+  hy=clamp(y,12,50);hx=clamp(x,-12*(50-hy)/38,12*(50-hy)/38);d=Math.hypot(x-hx,y-hy);
+ }else if(w.type==="slasher"){
+  d=Math.hypot(x,y-28);const k=d>38?38/d:1;
+  hx=x*k;hy=28+(y-28)*k;d=Math.max(0,d-38);
+ }else{
+  // The same pivot, swing and head rectangle as drawWeapon.
+  const cs=Math.cos(swing),sn=Math.sin(swing),lx=x*cs-(y-5)*sn,ly=x*sn+(y-5)*cs;
+  const px=clamp(lx,-24,24),py=clamp(ly,40,60);
+  d=Math.hypot(lx-px,ly-py);
+  hx=px*cs+py*sn;hy=5-px*sn+py*cs;
+ }
+ if(d*scale>r)return null;
+ return{x:mount.x+scale*(-forward.y*hx+forward.x*hy),y:mount.y+scale*(forward.x*hx+forward.y*hy)};
+}
+function weaponTarget(f,w,bots,swing=0){
+ if(f.air>=.15)return null;
+ let best=null,nearest=Infinity;
+ const mount=mountPoint(f,w),reach=85*f.scale*w.size;
+ for(const enemy of bots){
+  if(enemy===f||!battleAlive(enemy)||enemy.air>=.15)continue;
+  const d=(enemy.x-mount.x)**2+(enemy.y-mount.y)**2;
+  if(d>=nearest||d>(reach+enemy.radius*.85)**2)continue;
+  const contact=weaponContact(f,w,enemy,swing);
+  if(contact){nearest=d;best={enemy,contact}}
+ }
+ return best;
+}
+function updateWeaponAnimation(f,bots,dt){
+ f.weaponStates.forEach((state,i)=>{
+  const w=f.bot.weapons[i];
+  state.cd=Math.max(0,state.cd-dt);state.contactGlow=Math.max(0,state.contactGlow-dt*5);
+  if(state.health<=0){state.hammerActive=false;state.swing=0;return}
+  if(w.type==="drill"||w.type==="slasher"){
+   state.spin+=dt*(w.type==="drill"?16:12)*clamp(state.health/100,.4,1);
+   if(w.type==="slasher"&&state.cd>0)return;
+   const hit=weaponTarget(f,w,bots);
+   if(!hit)return;
+   const damage=w.type==="drill"?2.6*dt:1.7;
+   hitDamage(hit.enemy,f,damage,hit.contact,"weapon");state.contactGlow=.85;
+   if(w.type==="slasher"){state.cd=.72;sparkAt(hit.contact,2)}
+   else if(Math.random()<dt*12)sparkAt(hit.contact,1);
+  }else if(w.type==="hammer"){
+   if(!state.hammerActive&&state.cd<=0&&weaponTarget(f,w,bots)){
+    state.hammerActive=true;state.hammerTime=0;state.hammerFired=false;
+   }
+   if(!state.hammerActive){state.swing=0;return}
+   state.hammerTime+=dt;
+   const t=state.hammerTime;
+   if(t<.34)state.swing=-(t/.34)*1.17;
+   else if(t<.52)state.swing=-1.17+((t-.34)/.18)*1.65;
+   else if(t<1.02)state.swing=.48*(1-(t-.52)/.50);
+   else{state.swing=0;state.hammerActive=false;state.cd=1.25}
+   if(t>=.47&&!state.hammerFired){
+    state.hammerFired=true;
+    // Check the actual swung head; a moving opponent can evade the strike.
+    const hit=weaponTarget(f,w,bots,state.swing);
+    if(hit){
+     const forward=weaponFacing(f,w),enemy=hit.enemy;
+     hitDamage(enemy,f,4.5,hit.contact,"weapon");
      enemy.vx+=forward.x*24/enemy.mass;enemy.vy+=forward.y*24/enemy.mass;
-     sparkAt(impact,5);f.contactGlow=1;
+     sparkAt(hit.contact,5);state.contactGlow=1;
     }
    }
-  }else f.weaponSwing=0;
- }
+  }
+ });
 }
 function battleAlive(f){return !f.eliminated&&f.body>0&&f.wheels.filter(h=>h>0).length>1}
 function nearestEnemy(f,bots){
@@ -686,7 +773,7 @@ function nearestEnemy(f,bots){
  }
  return best;
 }
-function battleScore(f){return f.body*.6+f.wheels.reduce((s,n)=>s+n,0)*.08+f.weapon*.07+f.score*.6}
+function battleScore(f){return f.body*.6+f.wheels.reduce((s,n)=>s+n,0)*.08+(f.weaponStates.reduce((sum,w)=>sum+w.health,0)/f.weaponStates.length)*.07+f.score*.6}
 function stepDuel(dt){
  duel.clock+=dt;duel.remain=Math.max(0,duel.remain-dt);
  const bots=duel.bots;
@@ -721,12 +808,10 @@ function stepDuel(dt){
   f.x+=f.vx*dt;f.y+=f.vy*dt;
   for(const o of arenaObstacles)if(o.type==="rock")hitRock(f,o);
   setInsideBowl(f);
-  f.cd=Math.max(0,f.cd-dt);f.stun=Math.max(0,f.stun-dt);
+  f.stun=Math.max(0,f.stun-dt);
  }
- // One fully animated weapon against each operational bot's nearest live opponent.
- for(const f of bots)if(battleAlive(f)){
-  const enemy=nearestEnemy(f,bots);if(enemy)updateWeaponAnimation(f,enemy,dt);
- }
+ // Each equipped weapon animates and checks nearby live targets independently.
+ for(const f of bots)if(battleAlive(f))updateWeaponAnimation(f,bots,dt);
  // Check each unique pair. Smaller robots have proportionately smaller hitboxes.
  for(let i=0;i<bots.length;i++){
   const a=bots[i];if(!battleAlive(a))continue;
@@ -825,8 +910,8 @@ function drawFighter(f){
  c.fillStyle=f.bot.color;c.fill();c.strokeStyle="#eaf5fa";c.lineWidth=5;c.stroke();
  f.dents.forEach(hit=>{c.strokeStyle="#614d4e";c.lineWidth=9;c.beginPath();c.moveTo(f.mid.x+hit.x-8,f.mid.y+hit.y-6);c.lineTo(f.mid.x+hit.x+8,f.mid.y+hit.y+6);c.stroke()});
  drawWheels(c,f.bot,1,f.wheels);
- if(f.weapon>0)drawWeapon(c,f.bot.weapon,f.bot.weapon.type,f.bot.weapon.angle,1,f.weapon,
- {spin:f.weaponSpin,swing:f.weaponSwing,contact:f.contactGlow});
+ f.bot.weapons.forEach((w,i)=>{const state=f.weaponStates[i];if(state.health>0)drawWeapon(c,w,w.type,w.angle,w.size,state.health,
+ {spin:state.spin,swing:state.swing,contact:state.contactGlow})});
  c.restore();
  const size=f.scale/.4,crowded=(duel&&duel.running?duel.bots.length:selectedIds().length)>9;
  const barWidth=crowded?Math.max(17,31*size):Math.max(35,108*size);
@@ -885,15 +970,14 @@ function suggestMounts(){
   const v=candidates.find(p=>placed.every(w=>dist(w,p)>=42));
   const p=point(v||t);placed.push(p);return p;
  });
- const front=draft.outline.reduce((best,p)=>dist(p,{x:mid.x,y:b.y0})<dist(best,{x:mid.x,y:b.y0})?p:best,draft.outline[0]);
- draft.weapon.x=front.x;draft.weapon.y=front.y;draft.weapon.angle=-90;
+ draft.weapons.forEach((w,i)=>placeWeapon(i));syncWeaponControls();
  persistent();render();
 }
 window.SketchBattleBridge={
- getRoster:()=>roster.map(b=>({id:b.id,name:b.name,weapon:b.weapon.type})),
- getDraft:()=>({id:draft.id,wheels:draft.wheels.map(p=>({...p})),weapon:{...draft.weapon}}),
+ getRoster:()=>roster.map(b=>({id:b.id,name:b.name,weapon:b.weapons.map(w=>w.type).join(" + ")})),
+ getDraft:()=>({id:draft.id,wheels:draft.wheels.map(p=>({...p})),weapon:{...draft.weapons[0]},weapons:draft.weapons.map(w=>({...w}))}),
  moveEquipment:(kind,i,x,y)=>{
-  const p=kind==="weapon"?draft.weapon:kind==="wheel"?draft.wheels[i]:null;
+  const p=kind==="weapon"?draft.weapons[i<0?0:i]:kind==="wheel"?draft.wheels[i]:null;
   if(!p||!Number.isFinite(Number(x))||!Number.isFinite(Number(y)))return false;
   p.x=clamp(Number(x),20,780);p.y=clamp(Number(y),20,480);
   persistent();render();return true;
@@ -906,11 +990,11 @@ window.SketchBattleBridge={
    try{
     const traced=window.traceBattlebotOutline?window.traceBattlebotOutline(image):null;
     const poly=traced||detectOutline(image);
-    draft=defaultBot();draft.id="scan-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
+    draft=defaultBot();activeWeapon=0;draft.id="scan-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);
     draft.name=String(name||"").trim().slice(0,40);draft.reference=data;draft.outline=poly||[];
     if(poly)suggestMounts();
     chooseTool(poly?"edit":"points");sync();setView("workshop");persistent();
-    message(poly?"Photo received. Correct outline, wheels and weapon before saving.":"Photo received. Trace the chassis manually, then attach equipment.",poly?"ok":"error");
+    message(poly?"Photo received. Correct outline, wheels and weapons before saving.":"Photo received. Trace the chassis manually, then attach equipment.",poly?"ok":"error");
     resolve({traced:!!poly});
    }catch(error){reject(error)}
   };
@@ -931,6 +1015,6 @@ window.SketchBattleBridge={
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script src="./tournament-logic.js"></script>
-<script src="./classroom.js"></script>
+<script src="./classroom.js?v=0.6"></script>
 </body>
 </html>

@@ -9,7 +9,7 @@
   },
   {
     "name": "Sketch Battle — Multibot Bowl v0.5",
-    "description": "Scan pupils' battlebots with a paired phone, place wheels and animated weapons, then use Add Bot or Add All for 2–30 simultaneous combatants in the bowl; 1v1 classroom tournaments remain available.",
+    "description": "Scan pupils' battlebots with a paired phone, place wheels and up to two resizable animated weapons, then use Add Bot or Add All for 2–30 simultaneous combatants in the bowl; 1v1 classroom tournaments remain available.",
     "category": "Creative STEM",
     "icon": "⚔️",
     "path": "sketch-battle/",

@@ -1,12 +1,12 @@
 # Sketch Battle — Multibot Bowl v0.5
 
-Sketch Battle is an automatic multibot battlebot game in the `smartboardgames` collection. Pupils draw or scan their chassis, move four standardized wheels, mount one drill/hammer/slasher weapon, and launch their robots into a concave bowl arena.
+Sketch Battle is an automatic multibot battlebot game in the `smartboardgames` collection. Pupils draw or scan their chassis, move four standardized wheels, mount up to two independently sized drill/hammer/slasher weapons, and launch their robots into a concave bowl arena.
 
 ## What is implemented
 
 ### Workshop and garage (retained from v0.1)
 - Freehand and point-by-point body drawing, editable vertices, photo import with rough outline tracing.
-- Four movable standardized wheels, weapon placement and orientation, basic mounting checks.
+- Four movable standardized wheels, independent weapon placement, orientation and 50–200% sizing, basic mounting checks.
 - Local browser battlebot library, JSON import/export, design PNG export.
 
 ### Turbo Bowl v0.2 (retained)
@@ -18,7 +18,7 @@ Sketch Battle is an automatic multibot battlebot game in the `smartboardgames` c
 - **Arena choices**: Classic (no obstacles), Rocks, Ramps, Mixed, or Custom.
 - **Interactive custom arena editor**: add rocks and ramps, select and drag them, rotate a selected ramp, remove or clear obstacles, copy the last preset, and persist your custom layout on this browser.
 - Rocks rebound robots and may damage parts. Ramps accelerate robots in the indicated downhill direction and can briefly lift them with simplified landing damage.
-- Separate wheels, weapon and chassis health; visual dents and falling debris for disabled components.
+- Separate wheels, individual weapon and chassis health; visual dents and falling debris for disabled components.
 
 ### Weapon animation update v0.3
 - Replaced the two large launch-setting arrow cards with compact, collapsible direction/power controls. Initial launch arrows remain drawn on the bowl.
@@ -54,7 +54,7 @@ For larger groups the physics integration uses 90–120 fixed steps/second rathe
 
 **More freedom in drawing.** trace.js uses a contour-first detector to preserve many irregular and inward-pointing chassis edges. If tracing is unclear, the legacy convex hull fallback or manual point editing remains available. The smartboard workshop is where the teacher confirms and corrects the bot geometry.
 
-**Precise equipment.** Select any of the four standardized wheels or the weapon and set X/Y coordinates or nudge by 1, 5 or 10 editor pixels. Weapon type (drill, hammer, slasher) and orientation remain editable. Auto-place proposes wheel and weapon positions; all mounts must pass the existing validation before saving.
+**Precise equipment.** Select any of the four standardized wheels or either equipped weapon and set X/Y coordinates or nudge by 1, 5 or 10 editor pixels. Each weapon has its own type (drill, hammer, slasher), orientation and 50–200% size slider. Use Add weapon to equip a second weapon and Remove selected weapon to return to one. Larger weapons reach farther; weapon damage per attack remains unchanged. Each weapon can attack, take damage and detach independently. Imported and locally saved single-weapon bots migrate automatically at their existing size (100%). Auto-place proposes wheel and weapon positions; all mounts must pass the existing validation before saving.
 
 **30-pupil competition.** The garage can hold more saved designs, but each single-elimination classroom competition accepts 2–30 participants. Battles remain 1v1, with two robots fighting at once. Knockout matches, evenly spread first-round byes, winner progression, rematches for draws, bracket persistence and CSV results are included. This is **not** a 30-robot simultaneous free-for-all.
 
@@ -65,7 +65,7 @@ For larger groups the physics integration uses 90–120 fixed steps/second rathe
 1. Open index.html on the smartboard. In Workshop, connect the phone host and note the pairing code.
 2. Open phone.html on Android and enter the same code. Optional: use Chrome's Add to Home screen / Install app to install the PWA.
 3. Enter a pupil's name, capture one chassis sketch, crop it, and send it into the smartboard's scan inbox. Repeat for up to 30 pending scans if desired.
-4. On the smartboard, select a scan from the inbox, then review/edit the outline, choose a weapon, fine-tune four wheels and the weapon mount, and Save battlebot.
+4. On the smartboard, select a scan from the inbox, then review/edit the outline, choose one or two weapons, fine-tune four wheels and each weapon mount, and Save battlebot.
 5. Repeat for the class, open Test Arena, select up to 30 pupils, and create the class tournament.
 6. Launch each duel, let the physics resolve the winner, and continue to the next match. A draw requires replay.
 7. Export roster JSON and tournament CSV results for backup.

@@ -51,9 +51,9 @@ test("all classroom JavaScript syntax is valid",()=>{
 test("classroom scripts are loaded in the intended order",()=>{
  const html=fs.readFileSync(path.join(base,"index.html"),"utf8");
  const names=["trace.js","photo-storage.js","tournament-logic.js","classroom.js"];
- for(const name of names)assert.ok(html.includes('src="./'+name+'"'),name+" must be loaded");
+ for(const name of names)assert.ok(html.includes('src="./'+name+'"')||html.includes('src="./'+name+'?'),name+" must be loaded");
  assert.ok(html.indexOf('src="./trace.js"')<html.indexOf("window.SketchBattleBridge"),"tracing loads before bridge");
- assert.ok(html.indexOf('src="./tournament-logic.js"')<html.indexOf('src="./classroom.js"'),"brackets load before tournament UI");
+ assert.ok(html.indexOf('src="./tournament-logic.js"')<html.indexOf('src="./classroom.js?'),"brackets load before tournament UI");
 });
 test("traced outline retains inward notches instead of always returning a convex hull",()=>{
  const w=320,h=200,rgba=new Uint8ClampedArray(w*h*4);
