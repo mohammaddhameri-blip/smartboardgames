@@ -45,106 +45,136 @@ canvas{display:block;width:100%;height:100%;touch-action:none;user-select:none}
 #arenaCanvas{background:#19222b}.launch-panel{padding:11px;border:1px solid #37556b;border-radius:11px;background:#162c3f;margin:9px 0}.launch-panel label{display:flex;justify-content:space-between}.launch-panel strong{color:var(--lime)}.launch-name{font-weight:900;display:flex;align-items:center;gap:7px}.launch-name small{margin-left:auto;font-weight:500;font-size:10px}.launch-settings{padding:7px 0}.launch-settings summary{color:#d7ecf7;font-size:12px;font-weight:850;cursor:pointer}.launch-compact{margin-top:9px;display:grid;grid-template-columns:70px 1fr;gap:9px;align-items:center}.launch-compact-name{font-size:12px;font-weight:900;display:flex;gap:7px;align-items:center}.launch-fields{display:grid;grid-template-columns:64px minmax(70px,1fr) 64px minmax(70px,1fr);align-items:center;gap:5px}.launch-fields label{font-size:10px;display:flex;flex-direction:column;margin:0}.launch-fields strong{font-size:11px;color:var(--lime)}.launch-fields .range{min-width:0}@media(max-width:440px){.launch-compact{grid-template-columns:1fr}.launch-fields{grid-template-columns:52px 1fr 52px 1fr}}.launch-dot{display:inline-block;width:10px;height:10px;border-radius:50%}.small-help{font-size:11px}.range{min-height:25px}.arena-label{display:flex;justify-content:space-between}.score{display:flex;gap:10px;flex-wrap:wrap}.score span{padding:5px 9px;background:#22374b;border-radius:6px;font-size:11px;color:#d7e7f7}
 footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.panel{max-height:none;min-height:0;order:2}.stage{order:1;min-height:0}.stage-canvas{height:49vh;min-height:310px;max-height:550px}.app{padding:11px}.header{margin-bottom:11px}.brand small{font-size:9px}.chip{font-size:9px;padding:6px 8px}h1{font-size:18px}.logo{width:38px;height:38px}.nav button{flex:1;padding:10px}.panel{padding:14px}#notice{max-width:100%}}
+
+/* Compact Sketch Rally-style controls */
+.layout{grid-template-columns:minmax(265px,320px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"tabs stage" "panel stage";gap:0 16px;align-items:stretch}
+.nav{grid-area:tabs;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0;padding:10px;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:17px 17px 0 0}
+.nav button{border:0;background:transparent;border-radius:9px;padding:12px 4px;font-size:12px;min-height:43px;white-space:nowrap}
+.nav button.active{background:var(--lime);color:#11211c}
+.panel{grid-area:panel;border-radius:0 0 17px 17px;padding:14px;min-height:0;max-height:max(420px,calc(100vh - 138px));overflow:auto;scrollbar-width:thin}
+.stage{grid-area:stage;min-width:0}
+.panel .section{margin:0 0 14px}
+.panel .section-title{color:var(--mute);letter-spacing:.06em;margin:0 0 8px}
+.panel h2{font-size:17px;margin:0 0 12px}
+.panel .btn{min-height:42px;padding:9px 8px;line-height:1.25}
+.panel .field{min-height:42px;padding:9px 10px}
+.panel .upload{min-height:42px;margin:0;display:flex;align-items:center;justify-content:center;border-style:solid;padding:9px 8px;font-size:12px}
+.panel .upload:focus-within{outline:2px solid var(--lime);outline-offset:2px}
+.panel .upload input{display:block;position:absolute;width:1px;height:1px;opacity:0}
+.panel .color-row{margin-top:6px}
+.panel .section+.section{border-top:1px solid var(--line);padding-top:13px}
+.panel .toolset button:last-child:nth-child(odd){grid-column:auto}
+.panel details.fold{margin:10px 0;border:1px solid var(--line);border-radius:10px;background:#142237;overflow:hidden;padding:0}
+.panel details.fold>summary{padding:11px 12px;cursor:pointer;color:var(--ink);font-weight:750;font-size:12px;min-height:42px;line-height:20px}
+.panel details.fold[open]>summary{border-bottom:1px solid var(--line)}
+.panel details.fold>summary:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
+.panel .fold-body{padding:10px}
+.panel .fold-body p{font-size:11px;margin:6px 0}
+.panel .fold-body .sb-class{padding:0;margin:0 0 10px;border:0;background:transparent;border-radius:0}
+.panel .fold-body .sb-class:last-child{margin-bottom:0}
+.panel .fold-body .sb-class h3{font-size:12px;margin:6px 0}
+.panel .fold-body .sb-flex{margin:5px 0}
+.panel .fold-body .sb-code{font-size:20px}
+.panel .range{display:block;margin:3px 0 8px}
+.panel .save-bar{position:sticky;bottom:0;padding:10px 0 2px;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:2fr 1fr;gap:8px;z-index:2}
+.panel .battle-actions{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:12px 0}
+.panel #duelResult{font-size:12px;font-weight:600;padding:10px;background:#1b2e45}
+.panel .arena-head{margin:9px 0}
+.panel .arena-head>label{min-width:0}
+.panel .arena-head select{font-size:12px;padding:8px}
+.panel .arena-roster-count{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px}
+.panel #extraArenaBots:not(:empty){border:1px solid var(--line);border-radius:10px;padding:7px;max-height:215px;overflow:auto;margin:8px 0}
+.panel .launch-panel{margin:0 0 7px;padding:8px;border-radius:8px}
+.panel .launch-panel:last-child{margin-bottom:0}
+.panel .launch-panel .row{justify-content:space-between}
+.panel .launch-panel .btn{min-height:33px;padding:5px 8px}
+.panel .launch-panel select{margin:4px 0}
+.panel .launch-compact{grid-template-columns:1fr;gap:6px}
+.panel .launch-compact-name{margin-top:6px}
+.panel .launch-fields{grid-template-columns:48px minmax(0,1fr) 48px minmax(0,1fr)}
+.panel .tool-actions{margin-top:7px}
+.stage-head{padding:13px 15px}
+.stage-head #stageBadge{display:none}
+.canvas-tag{font-size:10px;letter-spacing:.04em}
+@media(max-width:850px){
+.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"tabs" "stage" "panel";gap:10px}
+.nav{border:1px solid var(--line);border-radius:13px}.panel{border-radius:13px;max-height:none;min-height:0;padding:13px}
+.panel .save-bar{position:static}.stage{min-height:0}.stage-canvas{height:46vh;min-height:280px}
+}
+@media(max-width:380px){.panel .grid3{grid-template-columns:1fr}.panel .launch-fields{grid-template-columns:48px minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="app">
-<header class="header"><div class="brand"><div class="logo">⚔</div><div><h1>SKETCH BATTLE</h1><small>by MrDhameri · Turbo Bowl Arena</small></div></div><span class="chip">MULTIBOT v0.6</span></header>
-<nav class="nav" aria-label="Game sections">
-<button class="active" data-view="workshop">🔧 Workshop</button><button data-view="garage">🤖 My Battlebots</button><button data-view="arena">⚔ Test Arena</button>
-</nav>
+<header class="header"><div class="brand"><div class="logo">⚔</div><div><h1>SKETCH BATTLE</h1><small>by MrDhameri</small></div></div><span class="chip">v0.6</span></header>
 <div class="layout">
-<aside class="panel">
+<nav class="nav" aria-label="Game sections"><button type="button" class="active" data-view="workshop" aria-current="page">Design</button><button type="button" data-view="garage">Bots</button><button type="button" data-view="arena">Battle</button></nav>
+<aside class="panel" aria-label="Game controls">
 <div id="workshopPanel">
-  <section class="section"><div class="section-title">01 / Identity</div>
-    <label for="botName">Pupil / battlebot name</label><input id="botName" class="field" maxlength="40" placeholder="Enter battlebot name" autocomplete="off">
-    <div class="color-row" id="colors" aria-label="Chassis colour"></div>
-  </section>
-  <section class="section"><div class="section-title">02 / Draw or scan chassis</div>
-    <div class="toolset" id="tools">
-      <button class="btn on" data-tool="freehand">✏ Freehand</button><button class="btn" data-tool="points">⬡ Plot points</button>
-      <button class="btn" data-tool="edit">✥ Edit outline</button><button class="btn" data-tool="wheels">◉ Move wheels</button>
-      <button class="btn" data-tool="weapon">⚒ Move weapons</button>
-    </div>
-    <label class="upload">📷 Scan drawing / choose photo<input id="photo" type="file" accept="image/*" capture="environment"></label>
-    <div class="grid2" style="margin-top:8px"><button id="closeShape" class="btn">Close points</button><button id="undo" class="btn">Undo point</button>
-    <button id="newShape" class="btn">New outline</button><button id="resetDemo" class="btn">Example shape</button></div>
-    <p>Freehand: draw a closed shape in one stroke. Points: tap to add corners. Edit: drag corners. Photo tracing can preserve inward corners and unusual silhouettes. Correct missed corners manually.</p>
-  </section>
-  <section class="section"><div class="section-title">03 / Equipment</div>
-    <div class="row" style="margin-bottom:8px" aria-label="Weapon slots">
+<h2>Design bot</h2>
+<section class="section"><label for="botName">Name</label><input id="botName" class="field" maxlength="40" placeholder="Pupil / bot name" autocomplete="off"><div class="color-row" id="colors" aria-label="Chassis colour"></div></section>
+<section class="section">
+<div class="section-title">Body</div>
+<div class="grid2"><button class="btn on" data-tool="freehand">✎ Draw</button><label class="upload">📷 Scan photo<input id="photo" type="file" accept="image/*" capture="environment"></label></div>
+<div class="grid2 tool-actions"><button id="undo" class="btn">↶ Undo</button><button id="newShape" class="btn">Clear</button></div>
+<details class="fold" id="outlineSettings"><summary>Outline tools</summary><div class="fold-body"><div class="grid2"><button class="btn" data-tool="points">Plot points</button><button class="btn" data-tool="edit">Edit outline</button><button id="closeShape" class="btn">Close shape</button><button id="resetDemo" class="btn">Example shape</button></div><p>Tap to add corners, or drag to edit them.</p></div></details>
+<details class="fold" id="phoneSettings"><summary>Phone scans <span id="scanSummary" class="muted"></span></summary><div class="fold-body"><div id="phoneControls"></div></div></details>
+</section>
+<section class="section"><div class="section-title">Equipment</div>
+<div class="grid2" id="tools"><button class="btn" data-tool="wheels">Move wheels</button><button class="btn" data-tool="weapon">Move weapons</button></div>
+<details class="fold" id="weaponSettings"><summary>Weapons <span id="weaponSummary" class="muted">· 1 / 2</span></summary><div class="fold-body"><div class="row" style="margin-bottom:8px" aria-label="Weapon slots">
       <button class="btn grow on" id="weaponSlot1" aria-pressed="true">Weapon 1</button>
       <button class="btn grow hide" id="weaponSlot2" aria-pressed="false">Weapon 2</button>
-      <button class="btn" id="addWeapon">+ Add weapon</button>
+      <button class="btn" id="addWeapon">+ Add</button>
     </div>
     <div class="grid3" id="weapons">
-      <button class="btn on" data-weapon="drill">🔩 Drill</button><button class="btn" data-weapon="hammer">🔨 Hammer</button><button class="btn" data-weapon="slasher">⚙ Slasher</button>
+      <button class="btn on" data-weapon="drill">Drill</button><button class="btn" data-weapon="hammer">Hammer</button><button class="btn" data-weapon="slasher">Slasher</button>
     </div>
-    <label for="weaponAngle">Weapon facing <span id="angleLabel">-90°</span></label><input id="weaponAngle" class="range" type="range" min="-180" max="180" step="1" value="-90">
-    <label for="weaponSize">Weapon size <span id="sizeLabel">100%</span></label><input id="weaponSize" class="range" type="range" min="50" max="200" step="5" value="100">
+    <label for="weaponAngle">Angle <span id="angleLabel">-90°</span></label><input id="weaponAngle" class="range" type="range" min="-180" max="180" step="1" value="-90">
+    <label for="weaponSize">Size / reach <span id="sizeLabel">100%</span></label><input id="weaponSize" class="range" type="range" min="50" max="200" step="5" value="100">
     <button id="removeWeapon" class="btn warn full hide">Remove selected weapon</button>
-    <p>Move either weapon by dragging its mount. Size changes attack reach. Green = valid mount; red = invalid.</p>
-  </section>
-  <section class="section"><div class="section-title">04 / Calculated design properties</div>
-    <div class="stats"><div class="stat"><b id="mass">—</b><span>Relative mass</span></div><div class="stat"><b id="wheelbase">—</b><span>Wheelbase</span></div><div class="stat"><b id="stability">—</b><span>Support width</span></div><div class="stat"><b id="validity">—</b><span>Mounting</span></div></div>
-    <p>These are geometry indicators, not final tested performance ratings.</p>
-  </section>
-  <button id="save" class="btn primary full">✓ Save battlebot</button>
-  <button id="exportPNG" class="btn full" style="margin-top:7px">↓ Save design PNG</button>
+    </div></details>
+<details class="fold" id="precisionSettings"><summary>Fine adjustment</summary><div class="fold-body"><div id="precisionControls"></div></div></details>
+<details class="fold"><summary>Design details</summary><div class="fold-body"><div class="stats"><div class="stat"><b id="mass">—</b><span>Relative mass</span></div><div class="stat"><b id="wheelbase">—</b><span>Wheelbase</span></div><div class="stat"><b id="stability">—</b><span>Support width</span></div><div class="stat"><b id="validity">—</b><span>Mounting</span></div></div>
+    <button id="exportPNG" class="btn full" style="margin-top:8px">Download design PNG</button></div></details>
+</section>
+<div class="save-bar"><button id="save" class="btn primary">✓ Save bot</button><button id="nextBots" class="btn">Bots →</button></div>
 </div>
-<div id="garagePanel" class="hide">
-  <h2>My Battlebots</h2><p>Saved on this browser and device. Export a backup before clearing browser data.</p>
-  <div class="grid2"><button id="exportJSON" class="btn">↓ Export roster</button><label class="upload" style="margin:0;padding:9px">↑ Import roster<input id="importJSON" type="file" accept=".json,application/json"></label></div>
-  <p id="garageCount">No saved battlebots yet.</p>
-  <button id="newBot" class="btn primary full">+ Create a battlebot</button>
+<div id="garagePanel" class="hide"><h2>My bots</h2><p id="garageCount">No saved battlebots yet.</p><button id="newBot" class="btn primary full">+ New bot</button><button id="nextBattle" class="btn full" style="margin-top:8px">Battle →</button>
+<details class="fold"><summary>Import / export</summary><div class="fold-body"><div class="grid2"><button id="exportJSON" class="btn">Export roster</button><label class="upload">Import roster<input id="importJSON" type="file" accept=".json,application/json"></label></div><p>Saved locally on this device. Export a backup before clearing browser data.</p></div></details>
 </div>
-<div id="arenaPanel" class="hide">
-  <h2>Bowl Collision Arena</h2>
-  <p>Launch both robots at high speed into a sloped bowl. Crashes do most of the damage. Select rocks, ramps, or create your own arena.</p>
-  <div class="arena-head">
-   <label>Bot 1<select id="selectA" class="field"></select></label>
-   <label>Bot 2<select id="selectB" class="field"></select></label>
-  </div>
-  <div id="extraArenaBots"></div>
-  <div class="row" style="margin:10px 0"><button id="addArenaBot" class="btn primary">＋ Add Bot</button><button id="addAllArenaBots" class="btn">Add All</button><span id="arenaBotCount" class="small-help">2 / 30 bots</span></div>
-  <p class="small-help">Add registered pupils to battle together. All selected bots launch simultaneously; the bots become smaller as the bowl fills. Each extra bot launches toward the centre by default.</p>
-  <div class="section-title">01 / Arena layout</div>
-  <label for="arenaPreset">Arena preset</label>
-  <select id="arenaPreset" class="field">
-    <option value="classic">Classic Bowl · clear</option>
-    <option value="rocks">Rock Bowl</option>
-    <option value="ramps">Ramp Bowl</option>
-    <option value="mixed">Mixed Bowl</option>
-    <option value="custom">Custom Arena</option>
-  </select>
-  <div id="arenaTools" class="hide">
-    <p>Tap an obstacle to select and drag it. Add rocks or ramps anywhere inside the bowl except the starting zones.</p>
+<div id="arenaPanel" class="hide"><h2>Battle</h2>
+<div class="section"><div class="arena-roster-count"><span class="section-title" style="margin:0">Bots</span><span id="arenaBotCount" class="muted">2 / 30 bots</span></div>
+<div class="arena-head"><label>Bot 1<select id="selectA" class="field"></select></label><label>Bot 2<select id="selectB" class="field"></select></label></div>
+<div class="grid2"><button id="addArenaBot" class="btn">+ Add bot</button><button id="addAllArenaBots" class="btn">Add all</button></div><div id="extraArenaBots"></div></div>
+<div class="section"><label for="arenaPreset">Arena</label><select id="arenaPreset" class="field"><option value="classic">Classic Bowl</option><option value="rocks">Rock Bowl</option><option value="ramps">Ramp Bowl</option><option value="mixed">Mixed Bowl</option><option value="custom">Custom Arena</option></select><details id="arenaTools" class="fold hide" open><summary>Custom arena tools</summary><div class="fold-body">
+    <p>Drag obstacles to move them.</p>
     <div class="grid2">
-      <button id="addRock" class="btn">🪨 Add rock</button>
-      <button id="addRamp" class="btn">↗ Add ramp</button>
-      <button id="removeObstacle" class="btn warn">✕ Remove selected</button>
-      <button id="clearObstacles" class="btn warn">Clear obstacles</button>
+      <button id="addRock" class="btn">Add rock</button>
+      <button id="addRamp" class="btn">Add ramp</button>
+      <button id="removeObstacle" class="btn warn">Remove</button>
+      <button id="clearObstacles" class="btn warn">Clear all</button>
     </div>
-    <label for="rampRotation">Selected ramp direction <span id="rampRotationLabel">0°</span></label>
+    <label for="rampRotation">Ramp angle <span id="rampRotationLabel">0°</span></label>
     <input id="rampRotation" class="range" type="range" min="0" max="355" step="5" value="0">
     <div class="grid2">
-      <button id="copyPreset" class="btn">Copy last preset</button>
-      <button id="saveArena" class="btn">✓ Save custom arena</button>
+      <button id="copyPreset" class="btn">Copy preset</button>
+      <button id="saveArena" class="btn">Save arena</button>
     </div>
-  </div>
-  <div class="section-title" style="margin-top:19px">02 / Launch control</div>
-
-  <details class="launch-settings" open>
-    <summary>Set launch direction and power</summary>
+  </div></details></div>
+<div class="battle-actions"><button id="startDuel" class="btn primary">▶ Start battle</button><button id="stopDuel" class="btn">■ Stop</button></div>
+<div id="duelResult" class="stat" role="status">Ready to battle.</div>
+<details class="fold launch-settings">
+    <summary>Launch settings</summary><div class="fold-body">
     <div class="launch-compact">
-      <div class="launch-compact-name"><span class="launch-dot" style="background:#69c8ed"></span> Robot A</div>
+      <div class="launch-compact-name"><span class="launch-dot" style="background:#69c8ed"></span> Bot 1</div>
       <div class="launch-fields">
         <label for="angleA">Angle <strong id="angleAValue">0°</strong></label>
         <input id="angleA" class="range" type="range" min="0" max="355" step="5" value="0">
         <label for="powerA">Power <strong id="powerAValue">90%</strong></label>
         <input id="powerA" class="range" type="range" min="0" max="100" step="5" value="90">
       </div>
-      <div class="launch-compact-name"><span class="launch-dot" style="background:#f6a76f"></span> Robot B</div>
+      <div class="launch-compact-name"><span class="launch-dot" style="background:#f6a76f"></span> Bot 2</div>
       <div class="launch-fields">
         <label for="angleB">Angle <strong id="angleBValue">180°</strong></label>
         <input id="angleB" class="range" type="range" min="0" max="355" step="5" value="180">
@@ -152,27 +182,21 @@ footer{font-size:11px;color:var(--mute);text-align:center;padding-top:18px}
         <input id="powerB" class="range" type="range" min="0" max="100" step="5" value="90">
       </div>
     </div>
-  </details>
-  <p class="small-help">0° right · 90° down · 180° left · 270° up. Arena arrows show the selected launch direction.</p>
-  <div class="section-title" style="margin-top:19px">03 / Automatic battle</div>
-  <button id="startDuel" class="btn primary full">⚔ Launch selected battlebots</button>
-  <button id="stopDuel" class="btn full" style="margin-top:8px">■ Stop battle</button>
-  <p>All selected bots launch after a 3-second countdown. The last operational bot wins, or the strongest survivor at the 90-second limit. Impact damage and animated weapons are retained; this is simplified 2.5D physics.</p>
-  <div class="section-title" style="margin-top:22px">Battle results</div><div id="duelResult" class="stat">Select 2–30 bots, then launch.</div>
-</div>
-</aside>
+  <p>0° right · 90° down · 180° left · 270° up.</p></div></details>
+<details class="fold" id="tournamentSettings"><summary>Tournament</summary><div class="fold-body"><div id="tournamentControls"></div></div></details>
+</div></aside>
 <main class="stage">
-  <div class="stage-head"><div><strong id="stageTitle">Battlebot Workshop</strong><span id="stageSub">Draw a body and configure your robot</span></div><span class="chip" id="stageBadge">CHASSIS EDITOR</span></div>
+  <div class="stage-head"><div><strong id="stageTitle">Design</strong><span id="stageSub">Draw or scan your bot.</span></div><span class="chip" id="stageBadge">CHASSIS EDITOR</span></div>
   <div class="stage-canvas">
     <canvas id="editor" width="800" height="500" aria-label="Interactive battlebot design surface"></canvas>
     <canvas id="arenaCanvas" width="800" height="500" class="hide" aria-label="Automatic battle arena preview"></canvas>
     <div id="garageCanvas" class="garage-list hide"></div>
-    <div class="canvas-tag" id="canvasTag">DRAG TO DRAW · THEN PLACE EQUIPMENT</div>
+    <div class="canvas-tag" id="canvasTag">Draw a closed shape</div>
   </div>
-  <div class="stage-foot"><div id="notice" role="status">Ready. Draw a shape, or adjust the example robot.</div><div class="score" id="stageScore"><span>4 wheels</span><span>1 / 2 weapons</span></div></div>
+  <div class="stage-foot"><div id="notice" role="status">Draw a shape or edit the example.</div><div class="score" id="stageScore"><span>4 wheels</span><span>1 / 2 weapons</span></div></div>
 </main>
 </div>
-<footer>Sketch Battle v0.6 · Up to 30 simultaneous bowl fighters · Phone host · 1v1 tournament preserved</footer>
+
 </div>
 <script src="./multibot-layout.js"></script>
 <script src="./trace.js"></script>
@@ -217,7 +241,7 @@ function selectedWeapon(){activeWeapon=clamp(activeWeapon,0,draft.weapons.length
 function syncWeaponControls(){
  const w=selectedWeapon(),two=draft.weapons.length===2;
  for(let i=0;i<2;i++){const b=$("weaponSlot"+(i+1));b.classList.toggle("on",i===activeWeapon);b.setAttribute("aria-pressed",String(i===activeWeapon))}
- $("weaponSlot2").classList.toggle("hide",!two);$("addWeapon").classList.toggle("hide",two);
+ $("weaponSlot2").classList.toggle("hide",!two);$("addWeapon").classList.toggle("hide",two);$("weaponSummary").textContent="· "+draft.weapons.length+" / 2";
  $("removeWeapon").classList.toggle("hide",!two);
  document.querySelectorAll("[data-weapon]").forEach(b=>b.classList.toggle("on",b.dataset.weapon===w.type));
  $("weaponAngle").value=w.angle;$("weaponSize").value=Math.round(w.size*100);
@@ -321,14 +345,14 @@ function photoLoaded(){referenceImage=null;if(!draft.reference){render();return}
 function sync(){document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===tool));syncWeaponControls();
 $("botName").value=draft.name;
 $("colors").innerHTML="";colors.forEach(color=>{const b=document.createElement("button");b.className="swatch"+(color===draft.color?" on":"");b.style.setProperty("--c",color);b.title="Chassis colour "+color;b.setAttribute("aria-label",b.title);b.onclick=()=>{draft.color=color;persistent();sync();render()};$("colors").append(b)});photoLoaded();updateStats();render()}
-function chooseTool(s){tool=s;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===s));$("canvasTag").textContent=({freehand:"DRAW A CLOSED SHAPE",points:"TAP CORNERS · THEN CLOSE",edit:"DRAG OUTLINE VERTICES",wheels:"DRAG EACH WHEEL",weapon:"DRAG EITHER WEAPON MOUNT"})[s];render()}
-function setView(s){if(s!=="arena"&&view==="arena"&&duel){duel.running=false;duel=null;$("selectA").disabled=false;$("selectB").disabled=false;$("startDuel").disabled=false;renderExtraArenaBots()}view=s;document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===s));["workshop","garage","arena"].forEach(k=>$(k+"Panel").classList.toggle("hide",k!==s));
+function chooseTool(s){tool=s;if(s==="points"||s==="edit")$("outlineSettings").open=true;if(s==="weapon")$("weaponSettings").open=true;document.querySelectorAll("[data-tool]").forEach(b=>b.classList.toggle("on",b.dataset.tool===s));$("canvasTag").textContent=({freehand:"Draw a closed shape",points:"Tap corners, then close",edit:"Drag outline corners",wheels:"Drag wheels",weapon:"Drag weapon mounts"})[s];render()}
+function setView(s){if(s!=="arena"&&view==="arena"&&duel){duel.running=false;duel=null;$("selectA").disabled=false;$("selectB").disabled=false;$("startDuel").disabled=false;renderExtraArenaBots()}view=s;document.querySelectorAll("[data-view]").forEach(b=>{const current=b.dataset.view===s;b.classList.toggle("active",current);if(current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});["workshop","garage","arena"].forEach(k=>$(k+"Panel").classList.toggle("hide",k!==s));
 canvas.classList.toggle("hide",s!=="workshop");arena.classList.toggle("hide",s!=="arena");$("garageCanvas").classList.toggle("hide",s!=="garage");$("canvasTag").classList.toggle("hide",s!=="workshop");
-$("stageTitle").textContent=s==="workshop"?"Battlebot Workshop":s==="garage"?"Registered Battlebots":"Bowl Collision Arena";
-$("stageSub").textContent=s==="workshop"?"Draw a chassis and configure the equipment":s==="garage"?"Select a saved design to edit or test":"Early movement and combat sandbox";
+$("stageTitle").textContent=s==="workshop"?"Design":s==="garage"?"My bots":"Battle arena";
+$("stageSub").textContent=s==="workshop"?"Draw or scan your bot.":s==="garage"?"Select a bot to edit.":"Automatic battle";
 $("stageBadge").textContent=s==="workshop"?"CHASSIS EDITOR":s==="garage"?"LOCAL GARAGE":"EXPERIMENTAL";
 $("stageScore").classList.toggle("hide",s==="garage");if(s==="garage")renderGarage();if(s==="arena")populateArena();if(s==="workshop")render();
-message(s==="workshop"?"Drag to draw or move components.":s==="garage"?"Saved battlebots are stored in this browser.":"Automatic combat preview uses simplified physics.");}
+message(s==="workshop"?"Drag to draw or move components.":s==="garage"?"Choose a saved bot.":"Choose bots, then start the battle.");}
 function canvasPoint(ev){const r=canvas.getBoundingClientRect();return point({x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height})}
 function nearest(p,items,max){let best=-1,d=max;items.forEach((q,i)=>{const e=dist(p,q);if(e<d){d=e;best=i}});return best}
 function simplify(points,step=6){if(points.length<3)return points;const out=[points[0]];for(let i=1;i<points.length;i++)if(dist(out[out.length-1],points[i])>step)out.push(points[i]);while(out.length>110){const z=[];for(let i=0;i<out.length;i+=2)z.push(out[i]);out.splice(0,out.length,...z)}return out}
@@ -381,8 +405,9 @@ if(!draft.wheels.every((w,i)=>wheelOK(i))){message("Reposition all four wheels n
 if(!allWeaponsOK()){message("Each weapon mount must connect to the chassis and clear wheels and the other mount.","error");return}
 if(!draft.name.trim()){message("Enter a battlebot name before saving.","error");$("botName").focus();return}
 const sanitized=cleanBot(draft);if(sanitized.reference&&window.SketchBattlePhotoStorage){window.SketchBattlePhotoStorage.put(sanitized.id,sanitized.reference).catch(()=>message("Robot saved, but the original photo could not be backed up.","error"))}sanitized.reference="";const ix=roster.findIndex(b=>b.id===sanitized.id);if(ix>=0)roster[ix]=sanitized;else roster.push(sanitized);
-persistent();message("Battlebot saved to My Battlebots.","ok")};
+persistent();message("Bot saved.","ok")};
 $("exportPNG").onclick=()=>{const a=document.createElement("a");a.download="sketch-battle-design.png";a.href=canvas.toDataURL("image/png");a.click()};
+$("nextBots").onclick=()=>setView("garage");$("nextBattle").onclick=()=>setView("arena");
 $("newBot").onclick=()=>{draft=defaultBot();activeWeapon=0;chooseTool("freehand");sync();persistent();setView("workshop")};
 function renderGarage(){const box=$("garageCanvas");box.innerHTML="";$("garageCount").textContent=roster.length+" registered battlebot"+(roster.length===1?"":"s");
 if(!roster.length){const p=document.createElement("p");p.textContent="No saved battlebots yet. Design one in the Workshop.";box.append(p);return}
@@ -408,7 +433,7 @@ function renderExtraArenaBots(){
   const row=document.createElement("div");row.className="launch-panel";
   const heading=document.createElement("div");heading.className="row";
   const tag=document.createElement("strong");tag.textContent="Bot "+(i+3);
-  const remove=document.createElement("button");remove.className="btn warn";remove.textContent="✕ Remove";
+  const remove=document.createElement("button");remove.className="btn warn";remove.textContent="Remove";
   remove.disabled=!!(duel&&duel.running);
   remove.onclick=()=>{if(duel&&duel.running)return;extraArenaBots.splice(i,1);renderExtraArenaBots();drawArenaStatic()};
   heading.append(tag,remove);row.append(heading);
@@ -420,7 +445,7 @@ function renderExtraArenaBots(){
   row.append(select);
   const details=document.createElement("details");details.style.marginTop="6px";
   const summary=document.createElement("summary");summary.textContent="Launch settings";details.append(summary);
-  const direction=document.createElement("label");direction.textContent="Angle (degrees, blank = auto toward centre)";
+  const direction=document.createElement("label");direction.textContent="Angle (blank = auto)";
   const angle=document.createElement("input");angle.type="number";angle.className="field";angle.min="0";angle.max="359";angle.step="1";angle.placeholder="Auto";angle.value=entry.angle==null?"":String(entry.angle);
   angle.onchange=()=>{entry.angle=angle.value===""?null:((Number(angle.value)%360)+360)%360;angle.value=entry.angle==null?"":String(entry.angle);drawArenaStatic()};
   const strength=document.createElement("label");strength.textContent="Power (0–100%)";
@@ -435,7 +460,7 @@ function renderExtraArenaBots(){
 $("addArenaBot").onclick=()=>{
  if(duel&&duel.running)return;
  const used=new Set(selectedIds()),next=arenaOptions().find(o=>!used.has(o.id));
- if(!next){message("Save more pupils' battlebots in My Battlebots before using Add Bot.","error");return}
+ if(!next){message("Save more bots before using Add bot.","error");return}
  if(extraArenaBots.length+2>=window.SketchBattleMultibot.MAX_BOTS)return;
  extraArenaBots.push({id:next.id,angle:null,power:90});
  renderExtraArenaBots();drawArenaStatic();
@@ -930,7 +955,7 @@ function drawDuel(){
  }else{
  ac.fillStyle="#fff";ac.font="bold 25px system-ui";ac.textAlign="center";ac.fillText(Math.ceil(duel.remain)+"s",400,28);ac.textAlign="left";
  }
- $("stageScore").innerHTML="<span>"+duel.bots.filter(battleAlive).length+" / "+duel.bots.length+" active</span><span>"+Math.ceil(duel.remain)+"s</span><span>Turbo impact</span>";
+ $("stageScore").innerHTML="<span>"+duel.bots.filter(battleAlive).length+" / "+duel.bots.length+" active</span><span>"+Math.ceil(duel.remain)+"s</span>";
 }
 function drawArenaStatic(){
  arenaBackground();drawObstacles();
@@ -1015,6 +1040,6 @@ window.SketchBattleBridge={
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script src="./tournament-logic.js"></script>
-<script src="./classroom.js?v=0.6"></script>
+<script src="./classroom.js?v=0.6-ui1"></script>
 </body>
 </html>
