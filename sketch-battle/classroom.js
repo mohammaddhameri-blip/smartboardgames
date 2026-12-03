@@ -21,37 +21,44 @@ const inboxPanel=document.createElement("section");inboxPanel.className="sb-clas
 inboxPanel.innerHTML='<h3>📥 Scan inbox</h3><p id="sbInboxCount">0 drawings awaiting equipment setup</p><select id="sbPendingSelect" class="field"></select><div class="sb-flex"><button class="btn primary" id="sbLoadPending">Load selected sketch</button><button class="btn" id="sbDiscardPending">Discard</button></div><p>Scan up to 30 drawings first. Each scan is kept until the matching battlebot is saved.</p>';
 pairing.after(inboxPanel);
 const precision=document.createElement("section");precision.className="sb-class";
-precision.innerHTML='<h3>🎯 Precision mounting</h3><div class="sb-flex"><select id="sbTarget" class="field"><option value="wheel0">Front wheel 1</option><option value="wheel1">Front wheel 2</option><option value="wheel2">Rear wheel 3</option><option value="wheel3">Rear wheel 4</option><option value="weapon">Weapon mount</option></select><select id="sbStep" class="field"><option value="1">1 px</option><option value="5" selected>5 px</option><option value="10">10 px</option></select></div><div class="sb-flex"><label>X <input id="sbX" class="field" type="number" min="20" max="780"></label><label>Y <input id="sbY" class="field" type="number" min="20" max="480"></label></div><div class="sb-grid"><span></span><button class="btn" data-sb-dir="0,-1">↑</button><span></span><button class="btn" data-sb-dir="-1,0">←</button><button id="sbAuto" class="btn">Auto-place</button><button class="btn" data-sb-dir="1,0">→</button><span></span><button class="btn" data-sb-dir="0,1">↓</button><span></span></div><p>Move wheels and weapon by 1 pixel if needed. Final mounting is checked before saving.</p>';
+precision.innerHTML='<h3>🎯 Precision mounting</h3><div class="sb-flex"><select id="sbTarget" class="field"><option value="wheel0">Front wheel 1</option><option value="wheel1">Front wheel 2</option><option value="wheel2">Rear wheel 3</option><option value="wheel3">Rear wheel 4</option><option value="weapon0">Weapon 1 mount</option><option value="weapon1" disabled>Weapon 2 mount</option></select><select id="sbStep" class="field"><option value="1">1 px</option><option value="5" selected>5 px</option><option value="10">10 px</option></select></div><div class="sb-flex"><label>X <input id="sbX" class="field" type="number" min="20" max="780"></label><label>Y <input id="sbY" class="field" type="number" min="20" max="480"></label></div><div class="sb-grid"><span></span><button class="btn" data-sb-dir="0,-1">↑</button><span></span><button class="btn" data-sb-dir="-1,0">←</button><button id="sbAuto" class="btn">Auto-place</button><button class="btn" data-sb-dir="1,0">→</button><span></span><button class="btn" data-sb-dir="0,1">↓</button><span></span></div><p>Move wheels and weapons by 1 pixel if needed. Final mounting is checked before saving.</p>';
 $("workshopPanel").querySelectorAll(".section")[2].append(precision);
 const tournament=document.createElement("section");tournament.className="sb-class";
 tournament.innerHTML='<h3>🏆 Class tournament · 30 pupils maximum</h3><p>Single-elimination bracket: two bots battle at a time and winners advance. Uneven brackets include automatic byes.</p><p id="sbEntrantCount">0 selected / 30</p><div id="sbNames" class="sb-name-list"></div><div class="sb-flex"><button class="btn" id="sbAll">Select up to 30</button><button class="btn" id="sbNone">Clear</button></div><button class="btn primary full" id="sbNewTournament">Create / restart tournament</button><p id="sbNextInfo">Choose participants to begin.</p><div class="sb-flex"><button class="btn primary" id="sbFightNext">⚔ Start next match</button><button class="btn" id="sbCSV">↓ Results CSV</button></div><div id="sbHistory" class="sb-history"></div>';
 $("arenaPanel").append(tournament);
 const getRoster=()=>api.getRoster(),name=id=>getRoster().find(b=>b.id===id)?.name||"Unknown bot";
+function targetPoint(bot,t){return t.startsWith("weapon")?bot.weapons[Number(t.slice(6))]:bot.wheels[Number(t.slice(5))]}
 function refreshPrecision(){
- const bot=api.getDraft(),t=$("sbTarget").value,p=t==="weapon"?bot.weapon:bot.wheels[Number(t.slice(5))];
+ const bot=api.getDraft(),select=$("sbTarget");
+ select.querySelector('option[value="weapon1"]').disabled=bot.weapons.length<2;
+ if(select.value==="weapon1"&&bot.weapons.length<2)select.value="weapon0";
+ const p=targetPoint(bot,select.value);
  if(!p)return;
  if(document.activeElement!==$("sbX"))$("sbX").value=Math.round(p.x);
  if(document.activeElement!==$("sbY"))$("sbY").value=Math.round(p.y);
 }
 function precise(x,y){
- const t=$("sbTarget").value;
- api.moveEquipment(t==="weapon"?"weapon":"wheel",t==="weapon"?-1:Number(t.slice(5)),x,y);
+ const t=$("sbTarget").value,weapon=t.startsWith("weapon");
+ api.moveEquipment(weapon?"weapon":"wheel",Number(t.slice(weapon?6:5)),x,y);
  refreshPrecision();
 }
 $("sbTarget").onchange=refreshPrecision;
 $("sbX").onchange=()=>{
- const b=api.getDraft(),t=$("sbTarget").value,p=t==="weapon"?b.weapon:b.wheels[Number(t.slice(5))];
- precise(Number($("sbX").value),p.y);
+ const p=targetPoint(api.getDraft(),$("sbTarget").value);
+ if(p)precise(Number($("sbX").value),p.y);
 };
 $("sbY").onchange=()=>{
- const b=api.getDraft(),t=$("sbTarget").value,p=t==="weapon"?b.weapon:b.wheels[Number(t.slice(5))];
- precise(p.x,Number($("sbY").value));
+ const p=targetPoint(api.getDraft(),$("sbTarget").value);
+ if(p)precise(p.x,Number($("sbY").value));
 };
 precision.querySelectorAll("[data-sb-dir]").forEach(button=>button.onclick=()=>{
- const [dx,dy]=button.dataset.sbDir.split(",").map(Number),t=$("sbTarget").value;
- const bot=api.getDraft(),p=t==="weapon"?bot.weapon:bot.wheels[Number(t.slice(5))],step=Number($("sbStep").value)||5;
- precise(p.x+dx*step,p.y+dy*step);
+ const [dx,dy]=button.dataset.sbDir.split(",").map(Number);
+ const p=targetPoint(api.getDraft(),$("sbTarget").value),step=Number($("sbStep").value)||5;
+ if(p)precise(p.x+dx*step,p.y+dy*step);
 });
+$("addWeapon").addEventListener("click",()=>{$("sbTarget").value="weapon1";refreshPrecision()});
+$("removeWeapon").addEventListener("click",()=>{$("sbTarget").value="weapon0";refreshPrecision()});
+for(let i=0;i<2;i++)$("weaponSlot"+(i+1)).addEventListener("click",()=>{$("sbTarget").value="weapon"+i;refreshPrecision()});
 $("sbAuto").onclick=()=>{api.autoPlace();refreshPrecision()};
 $("editor").addEventListener("pointerup",()=>setTimeout(refreshPrecision,0));
 function code(){const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",bytes=new Uint8Array(8);crypto.getRandomValues(bytes);return Array.from(bytes,b=>alphabet[b%alphabet.length]).join("")}

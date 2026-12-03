@@ -11,8 +11,8 @@ function liveBot(id,position,count){
  const mult=layout.scaleForCount(count);
  return {
   bot:{id,name:id},x:position.x,y:position.y,rot:0,angle:position.angle,power:90,mass:2,
-  vx:0,vy:0,turn:2.7,speed:360,body:100,wheels:[100,100,100,100],weapon:100,
-  cd:0,stun:0,air:0,prevRamp:-1,score:0,damage:0,radius:35*mult,scale:.4*mult,eliminated:false
+  vx:0,vy:0,turn:2.7,speed:360,body:100,wheels:[100,100,100,100],weaponStates:[{health:100}],
+  stun:0,air:0,prevRamp:-1,score:0,damage:0,radius:35*mult,scale:.4*mult,eliminated:false
  };
 }
 function runEngine(count,frames){
