@@ -27,11 +27,11 @@ const tournament=document.createElement("section");tournament.className="sb-clas
 tournament.innerHTML='<h3>Class tournament</h3><p>1v1 elimination · up to 30 pupils.</p><p id="sbEntrantCount">0 selected / 30</p><div id="sbNames" class="sb-name-list"></div><div class="sb-flex"><button class="btn" id="sbAll">Select up to 30</button><button class="btn" id="sbNone">Clear</button></div><button class="btn primary full" id="sbNewTournament">Create / restart tournament</button><p id="sbNextInfo">Choose participants to begin.</p><div class="sb-flex"><button class="btn primary" id="sbFightNext">⚔ Start next match</button><button class="btn" id="sbCSV">↓ Results CSV</button></div><div id="sbHistory" class="sb-history"></div>';
 ($("tournamentControls")||$("arenaPanel")).append(tournament);
 const getRoster=()=>api.getRoster(),name=id=>getRoster().find(b=>b.id===id)?.name||"Unknown bot";
-function targetPoint(bot,t){return t.startsWith("weapon")?bot.weapons[Number(t.slice(6))]:bot.wheels[Number(t.slice(5))]}
+function targetPoint(bot,t){return t.startsWith("weapon")?bot.weapons.find((w,i)=>(w.slot??i)===Number(t.slice(6))):bot.wheels[Number(t.slice(5))]}
 function refreshPrecision(){
  const bot=api.getDraft(),select=$("sbTarget");
- select.querySelector('option[value="weapon1"]').disabled=bot.weapons.length<2;
- if(select.value==="weapon1"&&bot.weapons.length<2)select.value="weapon0";
+ for(let i=0;i<2;i++)select.querySelector('option[value="weapon'+i+'"]').disabled=!bot.weapons.some((w,j)=>(w.slot??j)===i);
+ if(select.value.startsWith("weapon")&&!targetPoint(bot,select.value))select.value=bot.weapons.length?"weapon"+(bot.weapons[0].slot??0):"wheel0";
  const p=targetPoint(bot,select.value);
  if(!p)return;
  if(document.activeElement!==$("sbX"))$("sbX").value=Math.round(p.x);
@@ -156,7 +156,7 @@ function entrants(){
    if(ck.checked)selected.add(bot.id);else selected.delete(bot.id);
    $("sbEntrantCount").textContent=selected.size+" selected / 30";
   };
-  label.append(ck,document.createTextNode(bot.name+" · "+bot.weapon));box.append(label);
+  label.append(ck,document.createTextNode(bot.name+" · "+(bot.weapon||"No weapons")));box.append(label);
  });
  $("sbEntrantCount").textContent=selected.size+" selected / 30";
 }

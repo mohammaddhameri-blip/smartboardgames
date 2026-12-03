@@ -1,0 +1,20 @@
+/* Full-screen top-view studio, matching Sketch Rally's familiar white drawing surface. */
+.sb-drawing-open{overflow:hidden}
+.sb-drawing{position:fixed;inset:0;z-index:120;background:#17283e;display:flex;flex-direction:column;gap:10px;padding:clamp(8px,1.5vw,20px);overflow:auto;max-height:100dvh}
+.sb-drawing header,.sb-drawing footer,.sb-drawing-tools,.sb-drawing-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sb-drawing header{justify-content:space-between;flex:none}
+.sb-drawing h2{margin:0;font-size:clamp(16px,2vw,23px)}
+.sb-drawing-tools{flex:none;gap:7px 12px}
+.sb-drawing .btn{min-height:38px;padding:8px 10px;white-space:nowrap}
+.sb-drawing label{display:flex;align-items:center;gap:6px;margin:0;white-space:nowrap}
+.sb-drawing select{background:#12263b;color:#f3f7fb;border:1px solid #53718a;border-radius:7px;padding:7px 9px;min-height:38px;font-size:13px}
+.sb-drawing input[type=range]{width:84px;accent-color:var(--lime)}
+.sb-drawing .sb-ink{height:29px;width:29px;flex-shrink:0;border:3px solid #9fb0c5;background:var(--swatch);border-radius:50%;cursor:pointer;padding:0}
+.sb-drawing .sb-ink.on{outline:2px solid var(--lime);outline-offset:2px}
+.sb-drawing .sb-canvas-area{flex:1;min-height:180px;min-width:0;display:grid;place-items:center;overflow:hidden;background:#101e30;border-radius:12px;padding:4px}
+.sb-drawing .sb-canvas-frame{position:relative;background:white;border:3px solid #e6eef7;border-radius:10px;overflow:hidden;max-height:100%;max-width:100%;aspect-ratio:8/5;width:auto;height:100%}
+.sb-drawing canvas{display:block;width:100%;height:100%;touch-action:none;background:#fff;cursor:crosshair}
+.sb-drawing footer{justify-content:space-between;padding:0;color:var(--mute);text-align:left;flex:none}
+.sb-drawing #sbDrawingStatus{flex:1;min-width:140px;font-size:12px}
+.sb-drawing .sb-transform-actions{padding:5px;border:1px solid #405a74;border-radius:8px}
+@media(max-width:650px){.sb-drawing{gap:7px}.sb-drawing-tools{gap:5px}.sb-drawing .btn{min-height:36px;padding:6px 8px;font-size:11px}.sb-drawing label,.sb-drawing select{font-size:11px}.sb-drawing select{min-height:36px;padding:5px}.sb-drawing .sb-ink{height:25px;width:25px}.sb-drawing .sb-canvas-area{min-height:160px}.sb-drawing input[type=range]{width:60px}}
