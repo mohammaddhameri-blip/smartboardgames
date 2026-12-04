@@ -21,8 +21,15 @@ into every arena.
    per line). The list advances automatically after each registration.
 4. Optional: tap **Draw your top** to draw on the canvas, take a photo of a paper
    sketch or upload a drawing. Draw a closed outline from above to define the physical shape. Use the pen colours, eraser,
-   undo, rotation and flip; photos have automatic light-paper removal and
-   auto-fit. Choose **Use this top** to attach the picture.
+   undo, rotation and flip. **Photo** and **Upload** open the same crop editor on
+   the smartboard and phone. Drag a crop or its corners, rotate or fine-rotate,
+   optionally choose Original/Contrast/B&W/Vivid, and adjust background removal
+   from 0% (off) to 100% (strong). Use Show before to compare; the original is
+   retained until the sketch studio closes, so the adjustment is reversible
+   while editing. Transparent uploads start at 0%. Select **Use cropped photo**
+   to apply, then **Use this top** to register the normalized sketch.
+   The original photo stays on the editing device; only the compact sketch
+   and its silhouette are sent to the paired device.
 5. Tap a colour, tap a starting point, then tap a direction. The third tap
    registers the named top immediately. The phone confirms registration.
    Use Edit next to any pupil to change their drawing or launch settings. The
@@ -47,7 +54,10 @@ tap Full screen at setup or install the fullscreen PWA to remove browser chrome 
 ## Verification
 ```sh
 node tops/tests/physics.test.cjs
+node tops/tests/photo.test.cjs
+node --check tops/photo.js
 node --check tops/app.js
 node --check tops/drawing.js
 ```
+
 

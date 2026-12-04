@@ -3,13 +3,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111821"><meta name="description" content="TOPS — 30-player spinning top battles for the classroom">
 <title>TOPS</title><link rel="icon" href="icon.svg"><link rel="manifest" id="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=1.2.0">
+<link rel="stylesheet" href="style.css?v=1.3.0">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-<script defer src="physics.js?v=1.2.0"></script><script defer src="drawing.js?v=1.2.0"></script><script defer src="app.js?v=1.2.0"></script>
+<script defer src="physics.js?v=1.3.0"></script><script defer src="photo.js?v=1.3.0"></script><script defer src="drawing.js?v=1.3.0"></script><script defer src="app.js?v=1.3.0"></script>
 </head><body>
 <main id="board" hidden>
-  <header class="topbar"><a href="../" class="back" aria-label="Game library">‹ Games</a><div class="wordmark">T<span>O</span>PS <small>v1.2</small></div><div class="header-right"><span id="boardCount" class="pill">0 / 30</span><button id="fullBtn" class="secondary" aria-label="Enable full screen">⛶ Full screen</button></div></header>
+  <header class="topbar"><a href="../" class="back" aria-label="Game library">‹ Games</a><div class="wordmark">T<span>O</span>PS <small>v1.3</small></div><div class="header-right"><span id="boardCount" class="pill">0 / 30</span><button id="fullBtn" class="secondary" aria-label="Enable full screen">⛶ Full screen</button></div></header>
   <section class="board-layout">
     <aside id="setup" class="setup">
       <section class="panel pair-panel">
@@ -33,7 +33,7 @@
   </section>
 </main>
 <main id="phone" class="phone" hidden>
-  <header class="phone-bar"><div class="wordmark">T<span>O</span>PS <small>HOST · v1.2</small></div><span id="phoneStatus" class="status">Not paired</span></header>
+  <header class="phone-bar"><div class="wordmark">T<span>O</span>PS <small>HOST · v1.3</small></div><span id="phoneStatus" class="status">Not paired</span></header>
   <section id="connectPanel" class="panel"><h2>Pair smartboard</h2><form id="connectForm" class="inline"><input id="roomInput" maxlength="8" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off" aria-label="Smartboard room code" required><button class="primary">Connect</button></form><div id="connectMsg" class="hint" role="status">Enter the code displayed on the smartboard.</div></section>
   <section id="controller" hidden>
     <div class="controller-top"><span id="phoneCount" class="pill">0 / 30 players</span><button id="disconnect" class="text-btn">Disconnect</button></div>
@@ -66,5 +66,22 @@
   <p class="hint" id="drawMsg" role="status">Draw a closed outline from above, or photograph a sketch.</p>
   <button id="drawSave" class="primary big" type="button">Use this top</button>
 </dialog>
+<dialog id="photoStudio" aria-labelledby="photoTitle">
+  <div class="section-head"><h2 id="photoTitle">Edit photo</h2><button id="photoClose" class="text-btn" type="button">Cancel</button></div>
+  <p class="hint photo-help">Drag to crop. Drag a corner to adjust.</p>
+  <canvas id="photoCanvas" width="560" height="420" aria-label="Drag on the photo to select a crop"></canvas>
+  <div class="draw-tools photo-row"><button id="photoRotateLeft" class="secondary compact" type="button">↶ 90°</button><button id="photoRotateRight" class="secondary compact" type="button">↷ 90°</button><button id="photoResetCrop" class="secondary compact" type="button">Reset crop</button></div>
+  <label class="photo-slider" for="photoRotation"><span>Fine rotation</span><output id="photoRotationValue">0°</output></label>
+  <input id="photoRotation" class="photo-range" type="range" min="-180" max="180" step="1" value="0">
+  <div class="photo-filters" id="photoFilters" role="group" aria-label="Photo filters">
+    <button class="secondary compact" type="button" data-filter="none" aria-pressed="true">Original</button><button class="secondary compact" type="button" data-filter="contrast" aria-pressed="false">Contrast</button><button class="secondary compact" type="button" data-filter="bw" aria-pressed="false">B&amp;W</button><button class="secondary compact" type="button" data-filter="vivid" aria-pressed="false">Vivid</button>
+  </div>
+  <label class="photo-slider" for="photoCleanup"><span>Background removal</span><output id="photoCleanupValue">55% · Balanced</output></label>
+  <input id="photoCleanup" class="photo-range" type="range" min="0" max="100" step="5" value="55">
+  <div class="draw-tools photo-row"><button id="photoBefore" class="secondary compact" type="button" aria-pressed="false">Show before</button><button id="photoRetake" class="secondary compact" type="button">Retake / upload</button></div>
+  <p class="hint" id="photoMsg" role="status">Adjust the slider until only your sketch remains.</p>
+  <button id="photoApply" class="primary big" type="button">Use cropped photo</button>
+</dialog>
 </body></html>
+
 

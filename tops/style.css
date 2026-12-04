@@ -18,3 +18,18 @@
 
 .top-size{display:flex;align-items:center;gap:7px;font-size:.85rem;color:var(--muted);white-space:nowrap}
 .top-size select{width:auto;padding:5px 8px;min-height:36px;font-size:.85rem}
+
+
+/* Shared photo crop and cleanup dialog, usable on touchscreens and the phone host. */
+#photoStudio{width:min(560px,96vw);max-height:96dvh}
+#photoStudio #photoCanvas{width:min(100%,58dvh);height:auto;aspect-ratio:4/3;margin:6px auto 8px;border-radius:10px;cursor:crosshair;touch-action:none;background-color:#e4e8ec;background-image:conic-gradient(#c5cdd4 25%,#e4e8ec 0 50%,#c5cdd4 0 75%,#e4e8ec 0);background-size:18px 18px}
+.photo-help{margin:5px 0}
+.photo-row button{flex:1;min-width:0}
+.photo-slider{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;font-weight:750;margin-top:9px}
+.photo-slider output{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.photo-range{display:block;width:100%;min-height:30px;padding:0;accent-color:var(--accent)}
+.photo-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0}
+.photo-filters button{padding:6px 3px;font-size:.78rem}
+#photoStudio button[aria-pressed="true"]{outline:2px solid var(--accent);color:var(--accent)}
+#photoApply{width:100%}
+#photoMsg{margin:6px 0;min-height:1.2em}
