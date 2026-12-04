@@ -1,6 +1,5 @@
 'use strict';
-/* Shared phone and smartboard sketch studio. Artwork is normalized to the
-   existing circular hitbox and compact enough for a 30-player room state. */
+/* Shared sketch studio: normalized image and compact physical silhouette. */
 (() => {
 const $=id=>document.getElementById(id), P=window.TopsPhysics;
 const SIZE=384, canvas=$('drawCanvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
@@ -33,14 +32,16 @@ function encode(){
   const a=ctx.getImageData(0,0,SIZE,SIZE).data;let l=SIZE,t=SIZE,r=-1,b=-1,n=0;
   for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){if(a[(y*SIZE+x)*4+3]>35){l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);n++}}
   if(n<20)throw Error('Draw something or add a photo first.');
-  // Fit all visible pixels inside a circle, preserving the pupil's aspect ratio.
+  // Normalize artwork without changing its aspect ratio or silhouette.
   const cx=(l+r+1)/2,cy=(t+b+1)/2;let far=1;
   for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)if(a[(y*SIZE+x)*4+3]>0)far=Math.max(far,Math.hypot(x+.5-cx,y+.5-cy));
   for(const size of [128,112,96,80,64,48,40,32]){
     const out=document.createElement('canvas');out.width=out.height=size;const c=out.getContext('2d');const s=(size/2-2)/far;
     c.translate(size/2,size/2);c.scale(s,s);c.translate(-cx,-cy);c.drawImage(canvas,0,0);
-    for(const q of [.88,.7,.5,.32]){const data=out.toDataURL('image/webp',q);if(P.validDrawing(data))return data}
-    const png=out.toDataURL('image/png');if(P.validDrawing(png))return png;
+    const shape=P.shapeFromPixels(c.getImageData(0,0,size,size).data,size,size);
+    if(!shape)continue;
+    for(const q of [.88,.7,.5,.32]){const data=out.toDataURL('image/webp',q);if(P.validDrawing(data))return {drawing:data,shape}}
+    const png=out.toDataURL('image/png');if(P.validDrawing(png))return {drawing:png,shape};
   }
   throw Error('Drawing too detailed. Try a simpler sketch.');
 }
@@ -48,9 +49,10 @@ $('drawSave').onclick=()=>{if(!owner)return;try{const image=encode();if(owner(im
 $('drawClose').onclick=()=>$('drawingStudio').close();
 $('drawingStudio').addEventListener('close',()=>{epoch++;owner=null;active=null});
 function open(drawing,save){
-  const ticket=++epoch;owner=save;active=null;history=[];eraser=false;color=palette[0];clear();update();status('Draw from above, or photograph a sketch.');
+  const ticket=++epoch;owner=save;active=null;history=[];eraser=false;color=palette[0];clear();update();status('Draw a closed outline from above, or photograph a sketch.');
   $('drawingStudio').showModal();
   if(drawing&&P.validDrawing(drawing)){let image=new Image();image.onload=()=>{if(ticket!==epoch||!owner||history.length)return;ctx.drawImage(image,0,0,SIZE,SIZE)};image.src=drawing;}
 }
 window.TopsDrawing={open};
 })();
+

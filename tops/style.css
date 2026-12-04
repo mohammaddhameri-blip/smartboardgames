@@ -15,3 +15,6 @@
 .draw-size{display:flex;align-items:center;gap:5px;flex:1;min-width:120px;font-size:.8rem}
 .draw-size input{padding:0;min-height:32px;accent-color:var(--accent)}
 #drawSave{width:100%}
+
+.top-size{display:flex;align-items:center;gap:7px;font-size:.85rem;color:var(--muted);white-space:nowrap}
+.top-size select{width:auto;padding:5px 8px;min-height:36px;font-size:.85rem}
